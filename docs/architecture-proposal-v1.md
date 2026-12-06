@@ -1,6 +1,6 @@
 # Proposta de arquitetura — Tarefa 03
 
-**Status:** proposta para revisão; nenhuma implementação de arquitetura autorizada ainda.  
+**Status:** proposta revisada para aprovação; nenhuma implementação de arquitetura autorizada ainda.  
 **Base:** aplicação estática em HTML, CSS e JavaScript, publicada no GitHub Pages.  
 **Objetivo:** separar domínio financeiro, dados econômicos, simulações e interface sem introduzir backend obrigatório.
 
@@ -36,7 +36,7 @@
 │   │   └── projection/           # projeções e cenários
 │   ├── infrastructure/
 │   │   ├── economic-data/        # adaptadores BCB e outras fontes
-│   │   └── calendars/            # calendário de dias úteis
+│   │   └── calendars/            # integração com biblioteca de calendário
 │   └── shared/
 └── tests/
     ├── unit/
@@ -69,9 +69,26 @@ Contém regras puras e testáveis:
 - projeção.
 
 ### Infrastructure
-Obtém dados externos e calendários. Deve registrar fonte, série, unidade, data de referência, data de consulta e eventuais falhas. O domínio recebe dados já normalizados.
+Obtém dados externos e integra bibliotecas de calendário. Deve registrar fonte, série, unidade, data de referência, data de consulta e eventuais falhas. O domínio recebe dados já normalizados.
 
-## 4. Contratos conceituais
+## 4. Decisões arquiteturais acordadas
+
+### 4.1 Datas e calendário financeiro
+Usar uma biblioteca especializada para datas e calendários, em vez de implementar manualmente regras de dias úteis e feriados. A biblioteca concreta será escolhida na etapa de implementação, após verificar compatibilidade com JavaScript no navegador, manutenção, licença e suporte aos calendários necessários.
+
+### 4.2 Resgates parciais e alocação entre lotes
+O usuário poderá selecionar manualmente quais lotes deseja resgatar e quanto resgatar de cada um, respeitando o saldo disponível de cada lote e as regras do produto. A seleção automática por FIFO poderá ser adicionada futuramente como conveniência, mas não substituirá a seleção manual.
+
+### 4.3 Persistência das simulações
+Começar com persistência local no navegador, sem backend:
+- armazenar e recuperar simulações no mesmo navegador/dispositivo;
+- manter os dados financeiros no ambiente local;
+- encapsular a persistência atrás de uma interface para permitir troca futura de tecnologia;
+- avaliar IndexedDB como opção principal caso o volume e a estrutura dos dados justifiquem, evitando acoplar a aplicação diretamente à API de armazenamento.
+
+A sincronização em nuvem fica fora do escopo inicial.
+
+## 5. Contratos conceituais
 
 ### ContributionLot
 ```js
@@ -125,7 +142,7 @@ Obtém dados externos e calendários. Deve registrar fonte, série, unidade, dat
 
 Os contratos são ilustrativos; tipos, validações, serialização e semântica serão fechados na implementação.
 
-## 5. Fluxo de cálculo
+## 6. Fluxo de cálculo
 
 1. UI valida e envia uma solicitação.
 2. Application resolve produtos, premissas e dados necessários.
@@ -135,7 +152,7 @@ Os contratos são ilustrativos; tipos, validações, serialização e semântica
 6. Application devolve resultado estruturado.
 7. UI apresenta tabelas, indicadores e gráficos.
 
-## 6. Fontes econômicas
+## 7. Fontes econômicas
 
 O adaptador de dados deve:
 - mapear cada série para sua unidade e periodicidade;
@@ -145,7 +162,7 @@ O adaptador de dados deve:
 - permitir valores manuais e fallback identificado;
 - evitar misturar séries mensais, diárias e anuais.
 
-## 7. Estratégia de testes
+## 8. Estratégia de testes
 
 - Unitários: datas, fatores de juros, inflação, tributação e custos.
 - Integração: lotes + produto + resgate + tributação.
@@ -153,7 +170,7 @@ O adaptador de dados deve:
 - Fixtures: observações econômicas versionadas, para testes determinísticos sem rede.
 - Testes de borda: limites de 180/181, 360/361 e 720/721 dias, datas não úteis, mês curto, ano bissexto e resgate parcial.
 
-## 8. Migração segura
+## 9. Migração segura
 
 1. Preservar a versão atual como referência de regressão.
 2. Criar testes que exponham o comportamento atual, sem assumir que ele está correto.
@@ -163,21 +180,21 @@ O adaptador de dados deve:
 6. Trocar a UI para o novo motor somente após aprovação dos testes.
 7. Remover o código antigo apenas quando não houver regressões pendentes.
 
-## 9. Decisões ainda necessárias
+## 10. Decisões ainda pendentes ou adiadas
 
-- Biblioteca ou implementação própria para datas e calendário de feriados.
-- Política de resgate parcial e alocação do resgate entre lotes.
+Estas decisões não impedem a aprovação da estrutura arquitetural, mas deverão ser fechadas antes da implementação dos respectivos componentes:
+
 - Fonte oficial/adequada e convenção de CDI e demais séries.
 - Precisão e representação interna de valores monetários.
-- Persistência local de simulações (se desejada) e privacidade.
 - Estratégia de atualização/versionamento das regras tributárias.
 - Limites entre projeção hipotética e simulação de produto com taxa contratada.
+- Escolha nominal da biblioteca de calendário, a ser feita tecnicamente na implementação da infraestrutura.
 
-## 10. Critério de aceite da Tarefa 03
+## 11. Critério de aceite da Tarefa 03
 
 A arquitetura só será considerada aprovada quando:
 - responsabilidades e dependências estiverem claras;
 - contratos de dados essenciais estiverem definidos;
-- decisões pendentes estiverem resolvidas ou explicitamente adiadas;
+- decisões arquiteturais essenciais estiverem resolvidas ou explicitamente adiadas;
 - plano de migração e testes estiver aprovado;
 - nenhuma alteração funcional tenha sido introduzida sem validação.

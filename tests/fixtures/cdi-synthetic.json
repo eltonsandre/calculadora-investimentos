@@ -1,0 +1,23 @@
+{
+  "fixtureType": "synthetic",
+  "seriesId": "TEST_DI_SYNTHETIC",
+  "unit": "PERCENT_PER_YEAR",
+  "dayCountBasis": 252,
+  "observations": [
+    {
+      "referenceDate": "2026-01-05",
+      "annualRatePercent": 0,
+      "source": "InvestLab synthetic test data"
+    },
+    {
+      "referenceDate": "2026-01-06",
+      "annualRatePercent": 12,
+      "source": "InvestLab synthetic test data"
+    },
+    {
+      "referenceDate": "2026-01-07",
+      "annualRatePercent": 10,
+      "source": "InvestLab synthetic test data"
+    }
+  ]
+}

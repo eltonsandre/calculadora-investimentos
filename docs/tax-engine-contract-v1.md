@@ -402,3 +402,16 @@ No commit `f012cf53882216903ebbe7486f931f50f907bd81`, a suíte completa do repos
 A cobertura adicional valida valor líquido do resgate incluindo principal, rejeição de principal negativo/não finito e preservação de precisão interna sem arredondamento monetário prematuro.
 
 Execução: https://github.com/eltonsandre/calculadora-investimentos/actions/runs/47614095223
+
+
+## 22. Matriz normativa de perfis por produto
+
+A revisão normativa detalhada foi registrada em [`docs/tax-product-profiles-v1.md`](./tax-product-profiles-v1.md).
+
+A matriz confirma:
+- CDB e Tesouro Direto: IR regressivo e IOF regressivo conforme o evento.
+- LCA: IR isento para PF e IOF zero expresso no art. 32, §2º, V, do Decreto 6.306/2007.
+- Poupança: rendimento isento para PF; depósito padrão não usa o perfil genérico de IOF de títulos e valores mobiliários.
+- LCI: IR isento para PF, mas não copiar automaticamente o IOF zero da LCA. O art. 32, §1º, I, abrange operações de renda fixa e o §2º, V, não lista LCI. O cálculo de IOF permanece bloqueado até classificação da operação concreta.
+
+Fontes oficiais e ressalvas de vigência estão detalhadas na matriz. Nenhum perfil legal foi codificado como regra de produção nesta revisão documental.

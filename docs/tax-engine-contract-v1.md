@@ -1,0 +1,306 @@
+# Contrato do Motor Tributário — v1
+
+**Projeto:** InvestLab  
+**Status:** proposta para revisão e aprovação; nenhuma implementação de produção nesta etapa.  
+**Escopo inicial:** pessoa física residente no Brasil, aplicações de renda fixa e eventos de resgate por lote.  
+**Data de referência normativa da pesquisa:** 06/12/2026.
+
+## 1. Objetivo
+
+Calcular, para cada evento de resgate:
+- IOF, quando aplicável;
+- base de cálculo do IR após dedução do IOF;
+- IR retido estimado, quando aplicável;
+- rendimento líquido e valor líquido do evento;
+- memória de cálculo, perfil tributário, fonte e vigência das regras utilizadas.
+
+O motor deve ser determinístico, independente da UI, sem HTTP e sem arredondamentos prematuros. Deve receber o rendimento bruto atribuído ao montante efetivamente resgatado, já calculado pelo Motor de Rentabilidade.
+
+## 2. Limites e premissas da primeira versão
+
+### 2.1 Perfil de contribuinte
+
+A primeira versão cobre exclusivamente pessoa física residente no Brasil, titular da aplicação.
+
+Ficam fora desta versão:
+- pessoa jurídica, inclusive optante pelo Simples Nacional;
+- não residentes;
+- fundos com regimes próprios (come-cotas, fundos de curto prazo, fundos de ações, fundos de infraestrutura e fundos de índice);
+- previdência privada;
+- renda variável e ganho de capital;
+- tributação no exterior;
+- compensações e ajustes na declaração anual que não façam parte da retenção do evento.
+
+O perfil do contribuinte deve ser explícito na entrada. Não assumir pessoa física se o perfil estiver ausente.
+
+### 2.2 Evento de tributação
+
+A unidade de cálculo é um evento de resgate, cessão, vencimento ou repactuação tributável, associado a um lote específico.
+
+Cada evento deve identificar:
+- `eventId`;
+- `lotId`;
+- `productId`;
+- `appliedAt`: data efetiva de início do prazo tributário;
+- `eventDate`: data efetiva do evento;
+- `grossIncomeRedeemed`: rendimento bruto atribuível à parcela resgatada;
+- `principalRedeemed`: principal atribuído à parcela resgatada;
+- `taxProfileId`;
+- `taxpayerProfile`;
+- `ruleSetVersion`.
+
+O Motor de Rentabilidade ou a camada de alocação de lotes deve determinar quanto do rendimento bruto pertence à parcela resgatada. O Motor Tributário não deve inventar essa alocação.
+
+Se houver resgate parcial e a entrada não informar o rendimento bruto atribuível à parcela, o cálculo deve falhar com erro explícito. Não presumir FIFO nem rateio proporcional automático.
+
+## 3. Prazo tributário em dias corridos
+
+Para a primeira versão, o prazo será a diferença entre as datas civis `eventDate - appliedAt`, em dias corridos:
+- a data de aplicação não é contada como dia decorrido;
+- a data do evento é o limite final do prazo;
+- datas iguais resultam em zero dia;
+- evento anterior à aplicação é inválido;
+- não usar dias úteis nem calendário ANBIMA/B3 para IR ou IOF.
+
+As datas devem ser ISO `YYYY-MM-DD`, validadas como datas civis reais e calculadas em UTC, sem depender do fuso horário local.
+
+A data usada deve ser a data efetiva de início da aplicação e a data efetiva do evento, não necessariamente a data em que o usuário enviou uma ordem.
+
+## 4. IR regressivo para renda fixa tributável
+
+Para aplicações abrangidas pela tabela do art. 1º da Lei nº 11.033/2004:
+
+| Prazo decorrido | Alíquota de IR |
+|---|---:|
+| 0 a 180 dias | 22,5% |
+| 181 a 360 dias | 20,0% |
+| 361 a 720 dias | 17,5% |
+| Acima de 720 dias | 15,0% |
+
+Os limites devem ser tratados exatamente como apresentados na lei: 180 pertence à primeira faixa; 181 à segunda; 360 à segunda; 361 à terceira; 720 à terceira; 721 à quarta.
+
+A alíquota é aplicada ao rendimento tributável do evento, não ao principal resgatado nem ao valor total do resgate.
+
+A tabela deve ser um conjunto de dados versionado, com:
+- identificador da regra;
+- data de início e fim de vigência;
+- fonte normativa;
+- data de consulta;
+- faixas e alíquotas.
+
+Não codificar a tabela como uma regra universal para todo produto ou investidor.
+
+## 5. IOF regressivo em resgates antes de 30 dias
+
+Para operações de renda fixa sujeitas ao art. 32 do Decreto nº 6.306/2007, o IOF é limitado ao rendimento da operação e segue o percentual-limite de rendimento por prazo:
+
+| Dias corridos | Limite do rendimento sujeito ao IOF |
+|---:|---:|
+| 1 | 96% |
+| 2 | 93% |
+| 3 | 90% |
+| 4 | 86% |
+| 5 | 83% |
+| 6 | 80% |
+| 7 | 76% |
+| 8 | 73% |
+| 9 | 70% |
+| 10 | 66% |
+| 11 | 63% |
+| 12 | 60% |
+| 13 | 56% |
+| 14 | 53% |
+| 15 | 50% |
+| 16 | 46% |
+| 17 | 43% |
+| 18 | 40% |
+| 19 | 36% |
+| 20 | 33% |
+| 21 | 30% |
+| 22 | 26% |
+| 23 | 23% |
+| 24 | 20% |
+| 25 | 16% |
+| 26 | 13% |
+| 27 | 10% |
+| 28 | 6% |
+| 29 | 3% |
+| 30 ou mais | 0% |
+
+Para um perfil sujeito à tabela:
+- dias 1 a 29: `iof = max(0, grossIncomeRedeemed) × tableRate`;
+- dia 30 em diante: IOF zero;
+- dia zero: IOF zero, pois não há prazo decorrido e o rendimento atribuível deve ser validado;
+- o IOF nunca pode exceder o rendimento positivo do evento.
+
+A tabela deve ser armazenada como dados versionados, e não como uma sequência de condicionais espalhadas pelo código.
+
+**Atenção:** a incidência e as alíquotas zero de IOF dependem do tipo de operação e do produto. O art. 32, § 2º, do Decreto nº 6.306/2007 lista operações sujeitas à alíquota zero, incluindo LCA, CRA, CDCA, CRI, debêntures específicas e outras situações. Não presumir que todos os produtos de renda fixa têm o mesmo perfil de IOF.
+
+## 6. Ordem de cálculo e bases
+
+Para um evento sujeito a IOF e IR:
+
+1. Receber o rendimento bruto atribuído ao montante resgatado.
+2. Calcular IOF conforme prazo e perfil do produto.
+3. Calcular a base de IR como rendimento bruto menos IOF, limitada a zero.
+4. Aplicar a alíquota de IR conforme prazo e perfil tributário.
+5. Calcular o rendimento líquido após os tributos.
+6. Somar o principal resgatado para obter o valor líquido do evento, descontando também custos quando estes forem fornecidos por seu motor próprio.
+
+Fórmulas conceituais:
+
+```text
+positiveGrossIncome = max(0, grossIncomeRedeemed)
+iof = min(positiveGrossIncome, positiveGrossIncome * iofRate)
+irBase = max(0, positiveGrossIncome - iof)
+ir = irBase * irRate
+netIncome = grossIncomeRedeemed - iof - ir
+netRedemptionAmount = principalRedeemed + netIncome
+```
+
+Para produto isento de IR, `irRate = 0` e `ir = 0`; isso não deve, por si só, zerar IOF. A regra de IOF é independente e deve ser determinada pelo perfil do produto.
+
+Para rendimento bruto negativo ou zero, não calcular IOF ou IR positivo. A política para perdas e eventual compensação tributária está fora do escopo inicial; o resultado deve registrar que não houve base positiva tributável.
+
+## 7. Perfis tributários iniciais propostos
+
+Os perfis abaixo são destinados a pessoa física residente no Brasil. O enquadramento definitivo deve ser confirmado pelas características e documentação do produto.
+
+| Produto | IR proposto | IOF proposto | Observação |
+|---|---|---|---|
+| CDB | Tabela regressiva | Tabela regressiva quando aplicável | Perfil inicial tributável |
+| Tesouro Direto | Tabela regressiva | Tabela regressiva quando aplicável | Confirmar evento e regras operacionais do título |
+| LCI | Isento para PF, conforme legislação aplicável | Não fixar automaticamente sem confirmar incidência e possibilidade de resgate antecipado do contrato | Exige perfil específico |
+| LCA | Isento para PF, conforme legislação aplicável | Alíquota zero conforme art. 32, § 2º, V, do Decreto 6.306/2007 | Confirmar características do título |
+| Poupança | Isento para PF | Fora da tabela padrão de IOF de renda fixa | Tratar como perfil próprio |
+
+Outros instrumentos isentos só devem ser incluídos após identificar a base legal, os requisitos do investidor, o tipo de emissão e a vigência. A isenção de um produto não pode ser inferida apenas pelo nome comercial.
+
+## 8. Resgates parciais e múltiplos lotes
+
+- Cada parcela resgatada deve ser atribuída a um lote.
+- Cada lote mantém sua própria data de aplicação e prazo tributário.
+- Um mesmo evento de resgate de carteira pode originar subeventos, um por lote.
+- A alíquota de IR e o IOF são calculados separadamente para cada subevento.
+- A consolidação ocorre somente depois do cálculo individual.
+- O motor deve rejeitar principal ou rendimento resgatado maior que o saldo atribuível ao lote, quando os dados de saldo forem fornecidos.
+- O motor não decide a política FIFO; a seleção manual de lotes permanece possível.
+
+O estado remanescente de principal e rendimento após resgate parcial pertence ao controle de lotes/eventos da camada de aplicação ou domínio de contribuições, não deve ser escondido dentro da fórmula tributária.
+
+## 9. Precisão e arredondamento
+
+- Manter precisão interna durante cálculo de IOF, base de IR e IR.
+- Não arredondar rendimento, IOF ou base de IR antes de concluir as fórmulas.
+- A apresentação monetária em BRL usa duas casas decimais.
+- A regra de arredondamento operacional/tributário para retenção efetiva deve ser validada por produto e fonte normativa antes de declarar equivalência com o valor retido pela instituição.
+- Não usar `Number.toFixed` como regra financeira interna.
+- O motor deve retornar os valores não arredondados e metadados do perfil de precisão utilizado.
+
+## 10. Contrato de entrada e saída ilustrativo
+
+Entrada:
+
+```js
+const taxRequest = {
+  taxpayerProfile: "INDIVIDUAL_RESIDENT_BR",
+  event: {
+    eventId: "redemption-001",
+    lotId: "lot-001",
+    productId: "cdb",
+    appliedAt: "2026-01-01",
+    eventDate: "2026-01-20",
+    principalRedeemed: 10000,
+    grossIncomeRedeemed: 200,
+    taxProfileId: "BR_CDB_FIXED_INCOME_PF"
+  },
+  ruleSetVersion: "BR_FIXED_INCOME_PF_2026"
+};
+```
+
+Saída conceitual:
+- dias corridos;
+- perfil de IR e perfil de IOF selecionados;
+- rendimento bruto atribuído;
+- percentual e valor do IOF;
+- base de IR;
+- alíquota e valor do IR;
+- rendimento líquido;
+- principal resgatado;
+- valor líquido estimado;
+- fontes e versões das regras;
+- avisos e limitações.
+
+O exemplo é exclusivamente ilustrativo e não é uma cotação nem uma recomendação tributária.
+
+## 11. Erros e avisos obrigatórios
+
+Produzir erro estruturado quando:
+- datas estiverem ausentes, inválidas ou em ordem impossível;
+- valores forem negativos onde não são permitidos ou não forem finitos;
+- perfil tributário não existir ou não estiver vigente;
+- tipo de contribuinte estiver fora do escopo;
+- evento parcial não trouxer o rendimento bruto atribuível;
+- o produto não tiver classificação tributária confirmada;
+- a versão de regra não cobrir a data do evento.
+
+Produzir aviso quando:
+- houver perfil tributário provisório;
+- a fonte normativa estiver pendente de revisão;
+- a regra de arredondamento operacional não estiver confirmada;
+- custos não tiverem sido incluídos no valor líquido.
+
+Não assumir isenção nem tributação quando o perfil do produto for desconhecido.
+
+## 12. Casos de teste obrigatórios
+
+### IR regressivo
+- 180 dias: 22,5%.
+- 181 dias: 20%.
+- 360 dias: 20%.
+- 361 dias: 17,5%.
+- 720 dias: 17,5%.
+- 721 dias: 15%.
+
+### IOF
+- 0 dias: 0%.
+- Dia 1: 96% do rendimento positivo.
+- Dia 15: 50%.
+- Dia 29: 3%.
+- Dia 30: 0%.
+- Dia 31: 0%.
+- Rendimento zero ou negativo: IOF zero.
+- IOF nunca supera o rendimento positivo.
+
+### Ordem de cálculo
+- IR calculado sobre rendimento após IOF.
+- Produto isento de IR e sujeito a IOF: IR zero, IOF calculado.
+- Produto sujeito a IR e com IOF zero: IR sobre rendimento bruto.
+- Produto isento de ambos: ambos zero.
+- Duas aplicações com datas distintas e resgate na mesma data: cada lote usa seu próprio prazo e alíquota.
+
+### Validação
+- Data do evento anterior à aplicação: rejeitar.
+- Data igual à aplicação: prazo zero.
+- Data inválida, como 30 de fevereiro: rejeitar.
+- Valor não finito ou perfil desconhecido: rejeitar.
+- Resgate parcial sem rendimento atribuído: rejeitar.
+- Múltiplos subeventos: calcular separadamente e depois consolidar.
+
+## 13. Fontes normativas e oficiais consultadas
+
+- Lei nº 11.033/2004, art. 1º — tabela regressiva de IR: https://www2.camara.leg.br/legin/fed/lei/2004/lei-11033-21-dezembro-2004-535177-normaatualizada-pl.html
+- Decreto nº 6.306/2007, art. 32 e Anexo — IOF em operações de renda fixa e tabela regressiva: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm
+- Receita Federal — Perguntas e Respostas IRPF 2026, perguntas 738 e 741 — rendimentos isentos de pessoa física e poupança: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf
+- CVM — Livro TOP Planejamento Financeiro Pessoal, seção sobre renda fixa e IOF — base de IR após IOF: https://www.gov.br/investidor/pt-br/educacional/publicacoes-educacionais/livros-cvm/livro-top-planejamento-financeiro-pessoal/
+
+## 14. Decisões que precisam de aprovação antes da implementação
+
+1. Confirmar o escopo inicial como pessoa física residente no Brasil.
+2. Confirmar se a primeira entrega cobre CDB, Tesouro Direto, LCI, LCA e poupança, mantendo outros produtos fora.
+3. Confirmar que o Motor Tributário recebe o rendimento bruto já alocado à parcela resgatada, sem definir rateio/FIFO.
+4. Confirmar a contagem de prazo em dias corridos como diferença entre datas civis, com data da aplicação excluída.
+5. Confirmar que o motor retorna valores sem arredondamento interno e deixa a regra de retenção operacional para validação específica.
+
+Nenhum código de produção deve ser alterado antes da aprovação deste contrato.

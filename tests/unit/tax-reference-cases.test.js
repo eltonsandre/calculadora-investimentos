@@ -19,7 +19,7 @@ function iofRate(days) {
 }
 
 function calculateReferenceTax({ grossIncome, elapsedDays, incomeTaxProfile, iofProfile }) {
-  if (!Number.isFinite(grossIncome) || grossIncome < 0) {
+  if (!Number.isFinite(grossIncome)) {
     throw new RangeError('Invalid gross income');
   }
   const iof = iofProfile === 'REGRESSIVE_FIXED_INCOME'
@@ -163,7 +163,7 @@ test('TAX-CALC-005: both taxes zero leaves gross income unchanged', () => {
   assert.equal(result.netIncome, 100);
 });
 
-test('TAX-CALC-006: negative or zero income has no positive tax base', () => {
+test('TAX-CALC-006: zero income has no positive tax base', () => {
   const result = calculateReferenceTax({
     grossIncome: 0,
     elapsedDays: 1,
@@ -173,6 +173,19 @@ test('TAX-CALC-006: negative or zero income has no positive tax base', () => {
   assert.equal(result.iof, 0);
   assert.equal(result.irBase, 0);
   assert.equal(result.ir, 0);
+});
+
+test('TAX-CALC-007: negative income produces no positive IOF or IR', () => {
+  const result = calculateReferenceTax({
+    grossIncome: -10,
+    elapsedDays: 1,
+    incomeTaxProfile: 'REGRESSIVE_FIXED_INCOME',
+    iofProfile: 'REGRESSIVE_FIXED_INCOME'
+  });
+  assert.equal(result.iof, 0);
+  assert.equal(result.irBase, 0);
+  assert.equal(result.ir, 0);
+  assert.equal(result.netIncome, -10);
 });
 
 test('TAX-PROFILE-001: CDB and Tesouro use the regressive reference profiles', () => {

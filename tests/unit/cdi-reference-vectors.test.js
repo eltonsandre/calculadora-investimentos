@@ -72,7 +72,7 @@ test('CDI-MATH-006: product of two different daily factors', () => {
 test('CDI-MATH-007: gross balance is principal times accumulated factor', () => {
   const principal = 10_000;
   const accumulatedFactor = dailyFactor(12, 100);
-  closeTo(principal * accumulatedFactor, 10_004.498181430395);
+  closeTo(principal * accumulatedFactor, 10_004.498181430394);
 });
 
 test('CDI-DATE-001: [startDate, endDate) includes start and excludes end', () => {

@@ -45,7 +45,7 @@ export function countBusinessDays({ appliedAt, valuationDate, calendar } = {}) {
 
 function parseIsoCivilDate(value, fieldName) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw new TypeError(\`\${fieldName} must use the ISO date format YYYY-MM-DD\`);
+    throw new TypeError(fieldName + ' must use the ISO date format YYYY-MM-DD');
   }
 
   const year = Number(value.slice(0, 4));
@@ -63,7 +63,7 @@ function parseIsoCivilDate(value, fieldName) {
     date.getUTCMonth() !== month - 1 ||
     date.getUTCDate() !== day
   ) {
-    throw new RangeError(\`\${fieldName} is not a valid ISO calendar date\`);
+    throw new RangeError(fieldName + ' is not a valid ISO calendar date');
   }
 
   return date;
@@ -73,5 +73,5 @@ function formatIsoCivilDate(date) {
   const year = String(date.getUTCFullYear()).padStart(4, '0');
   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
   const day = String(date.getUTCDate()).padStart(2, '0');
-  return \`\${year}-\${month}-\${day}\`;
+  return year + '-' + month + '-' + day;
 }

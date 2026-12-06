@@ -215,3 +215,19 @@ Regras de isolamento:
 - A interface atual não será alterada até que a etapa específica de navegação seja planejada e aprovada.
 
 A decisão prioriza preservar a funcionalidade existente e permite evoluir o novo simulador sem uma reescrita ampla ou uma migração arriscada.
+
+
+### 4.5 Persistência local e histórico de eventos
+
+A persistência local da primeira versão será implementada com **IndexedDB**, encapsulada pelo repositório `js/infrastructure/persistence/indexeddb-investment-repository.js`.
+
+Modelo inicial:
+- carteira identificada por `portfolioId`;
+- lotes identificados por `(portfolioId, lotId)`;
+- eventos financeiros imutáveis identificados por `(portfolioId, eventId)`.
+
+Cada resgate gera um evento de histórico com os valores e parâmetros usados no cálculo, incluindo lote, data efetiva, principal e rendimento atribuídos, tributos, valor líquido e versão das regras.
+
+A gravação dos eventos e dos lotes atualizados deve ocorrer em uma única transação IndexedDB. A chave composta do evento impede a inserção repetida do mesmo `eventId` na mesma carteira; se houver duplicidade, a transação inteira é abortada e os saldos não são atualizados.
+
+O repositório não substitui backup. Os dados permanecem locais ao navegador/dispositivo e podem ser perdidos se o armazenamento do navegador for limpo. Sincronização em nuvem, exportação/importação e recuperação entre dispositivos ficam fora desta etapa.

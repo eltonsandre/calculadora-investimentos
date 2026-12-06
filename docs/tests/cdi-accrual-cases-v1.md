@@ -196,3 +196,31 @@ A estrutura exata do conteúdo deve ser confirmada com arquivos oficiais reais a
 2. Obter uma amostra real do arquivo diário B3 e confirmar seu conteúdo completo.
 3. Definir a fonte da sequência esperada de observações para detectar lacunas sem confundir feriado com falha de dados.
 4. Depois da aprovação desta especificação, criar fixtures e testes automatizados; somente então implementar o acumulador CDI.
+
+
+## 11. Nota de validação das fontes B3
+
+Na consulta realizada para esta etapa, a página pública de dados via FTP confirmou o exemplo `000002320 = 23,20%` e o padrão de nome `YYYYMMDD.txt`, mas os links de acesso direto à amostra não expuseram o conteúdo do arquivo no navegador utilizado. Portanto, **nenhum arquivo diário original foi capturado** e nenhuma fixture oficial foi criada.
+
+A B3 também publica uma metodologia de cálculo acumulado DI que descreve:
+- Taxa DI Over anual com duas casas decimais;
+- taxa DI expressa ao dia com oito casas decimais;
+- fator resultante da expressão considerado com 16 casas sem arredondamento;
+- truncamento do produtório intermediário a 16 casas após cada fator;
+- fator acumulado final com oito casas e arredondamento.
+
+Essa metodologia pública de acumulado deve ser distinguida da descrição de precisão do Manual do Produto CDB B3 v1.3. Antes de implementar o perfil `B3_CDB_REGISTERED_V1_3`, será necessário reconciliar as fórmulas e a ordem exata das operações dos dois documentos, sem assumir que são intercambiáveis. A regra de arredondamento de empate continua pendente.
+
+Fontes consultadas:
+- B3 — Dados via FTP: https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/dados-via-ftp.htm
+- B3 — Metodologia de cálculo acumulado DI: https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/di/metodologia-de-calcudo-acumulado-de-di/
+
+## 12. Limite dos testes automatizados desta etapa
+
+Os testes adicionados nesta etapa validam:
+- integridade e rotulagem da fixture sintética;
+- vetores matemáticos de referência independentes do código de produção;
+- convenção de intervalo `[startDate, endDate)`;
+- conversão do exemplo textual publicado pela B3.
+
+Eles **não testam ainda o acumulador de produção**, que não foi implementado. Também não validam parser de arquivo histórico real, lacunas de série, duplicidade/ordenação no motor ou o perfil de precisão B3. Esses testes dependem do contrato de dados oficial e da implementação futura.

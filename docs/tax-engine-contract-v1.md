@@ -644,6 +644,6 @@ A criação inicial da carteira e dos lotes é atômica. A gravação de eventos
 
 Foi criado `js/application/use-cases/record-cdb-partial-portfolio-redemption.js`, que transforma os resultados de simulação em registros imutáveis de evento e envia eventos e lotes atualizados juntos ao contrato do repositório.
 
-Testes de integração cobrem o mapeamento dos eventos, a chamada atômica do repositório e a persistência IndexedDB quando a API está disponível no ambiente de teste, incluindo duplicidade de evento e rollback.
+Testes de integração cobrem o mapeamento dos eventos e o contrato transacional do adaptador usando um test double de IndexedDB, incluindo duplicidade de evento, validação de carteira e rollback. O test double valida o fluxo do adaptador, mas não substitui testes em navegadores reais.
 
 **Limites:** persistência local apenas, sem sincronização em nuvem, backup automático, exportação/importação, controle multi-dispositivo ou UI de histórico. O IndexedDB não deve ser tratado como backup permanente; o usuário pode perder dados ao limpar os dados do navegador ou trocar de dispositivo. O histórico registra a memória do cálculo e a versão de regras usada; fixtures sintéticas continuam não sendo regras fiscais oficiais.

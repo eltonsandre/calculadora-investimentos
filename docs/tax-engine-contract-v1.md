@@ -448,3 +448,13 @@ A LCI permanece intencionalmente sem resolução enquanto a fixture indicar clas
 Testes adicionados em `tests/unit/tax-profile-resolution.test.js` cobrem CDB, Tesouro Direto, LCA, poupança, LCI bloqueada, produto desconhecido, contribuinte não suportado, conjunto de regras inválido, classificação ausente, imutabilidade do resultado e compatibilidade da saída com `calculateEventTax`.
 
 **Limite importante:** o conjunto usado nos testes continua sendo `tax-rules-synthetic.json`, explicitamente sintético. O resolvedor é código de domínio implementado; isto não cria ainda um conjunto de regras legais de produção nem integra o resolvedor à UI ou ao fluxo de resgate.
+
+
+### Validação isolada do resolvedor
+
+Os 11 casos de `tax-profile-resolution.test.js` foram executados em ambiente Node.js isolado, com cópias dos módulos envolvidos e da fixture sintética:
+- 11 testes executados;
+- 11 aprovados;
+- 0 falhas.
+
+Essa execução valida os casos específicos do resolvedor, mas não substitui a execução de `npm test` no checkout completo nem a confirmação do GitHub Actions para os commits desta alteração.

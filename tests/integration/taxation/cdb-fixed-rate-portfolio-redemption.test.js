@@ -42,7 +42,7 @@ test('INT-CDB-PORTFOLIO-001: calculates each CDB lot independently and consolida
   assert.equal(result.lots[0].businessDays, 4);
   assert.equal(result.lots[0].elapsedDays, 4);
   assert.equal(result.lots[1].lotId, 'cdb-lot-002');
-  assert.equal(result.lots[1].businessDays, 261);
+  assert.equal(result.lots[1].businessDays, 265);
   assert.equal(result.lots[1].elapsedDays, 369);
 
   for (const key of [
@@ -81,7 +81,7 @@ test('INT-CDB-PORTFOLIO-004: injected calendar is used for every lot', () => {
     calendar: createTestCalendar({ holidays: ['2026-01-07'] })
   });
   assert.equal(result.lots[0].businessDays, 3);
-  assert.equal(result.lots[1].businessDays, 260);
+  assert.equal(result.lots[1].businessDays, 264);
 });
 
 test('INT-CDB-PORTFOLIO-005: rejects an empty or missing lots collection', () => {

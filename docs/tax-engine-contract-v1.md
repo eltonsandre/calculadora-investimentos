@@ -601,3 +601,33 @@ Um valor bruto igual ao saldo bruto total é aceito como resgate integral e deix
 Foram adicionados nove casos de integração em `tests/integration/taxation/cdb-fixed-rate-partial-redemption.test.js`, incluindo rateio, tributação da parcela, preservação de data/taxa, resgates sucessivos, resgate integral, validações e imutabilidade.
 
 Esta entrega cobre somente um lote CDB prefixado por chamada. Não implementa seleção/consolidação de múltiplos lotes parciais, persistência de eventos, histórico armazenado, FIFO, custos, outros produtos ou UI. O chamador deve persistir o evento e o `updatedLot` de forma transacional para evitar perda ou duplicidade de resgates. As fixtures tributárias e de calendário dos testes continuam sintéticas; não constituem validação fiscal ou operacional de produção.
+
+
+## 28. Resgates parciais de múltiplos lotes CDB prefixados
+
+Foi implementado `js/application/use-cases/simulate-cdb-fixed-rate-partial-portfolio-redemption.js` para executar uma operação de resgate parcial sobre vários lotes CDB prefixados.
+
+### Contrato da operação
+
+Entradas:
+- `lots`: carteira não vazia, com identificadores únicos;
+- `redemptions`: lista não vazia de eventos, cada um contendo `lotId`, `eventId` e `grossRedemptionAmount`;
+- data de avaliação, calendário, perfil de contribuinte e conjunto versionado de regras tributárias.
+
+Cada lote pode aparecer no máximo uma vez na lista de resgates de uma operação. Cada evento deve ter identificador próprio. Todos os lotes são avaliados na mesma data, mas mantêm sua própria data de aplicação, principal e taxa anual.
+
+### Processamento
+
+1. Validar a carteira, os identificadores e as referências dos eventos antes de iniciar os cálculos.
+2. Executar o caso de uso de resgate parcial individual para cada lote selecionado.
+3. Calcular rentabilidade e prazo tributário independentemente por lote.
+4. Somar valor bruto resgatado, principal e rendimento atribuídos, IOF, IR, rendimento líquido e valor líquido.
+5. Devolver a carteira na ordem original, substituindo apenas os lotes selecionados pelos respectivos `updatedLot`; os demais são preservados sem alteração.
+
+A função é determinística e não modifica os objetos recebidos. O chamador deve persistir os eventos e todos os lotes atualizados em uma única transação para evitar aplicação parcial da operação.
+
+### Testes e limites
+
+Foram adicionados dez testes de integração em `tests/integration/taxation/cdb-fixed-rate-partial-portfolio-redemption.test.js`, cobrindo cálculos independentes, prazos tributários distintos, consolidação, lotes não selecionados, equivalência com simulações individuais, validações e imutabilidade.
+
+O escopo permanece restrito a CDB prefixado. Não há suporte nesta entrega a outros produtos, taxas pós-fixadas, persistência de eventos, controle de idempotência fora da chamada, execução transacional em armazenamento ou UI. As fixtures de calendário e tributação são sintéticas e não representam validação fiscal/operacional de produção.

@@ -377,3 +377,28 @@ A primeira execução encontrou um caminho relativo incorreto em `tests/unit/cal
 Foi adicionado o workflow `.github/workflows/test.yml`, que executa `npm test` em pushes e pull requests.
 
 Execução aprovada: https://github.com/eltonsandre/calculadora-investimentos/actions/runs/47613963829
+
+
+## 20. Saída do cálculo por evento
+
+O primitivo `calculateEventTax` recebe também `principalRedeemed`, validado como número finito não negativo. A saída contém:
+- `principalRedeemed`;
+- `grossIncomeRedeemed`;
+- `elapsedDays`;
+- alíquotas e valores de IOF e IR;
+- `irBase`;
+- `netIncome`;
+- `netRedemptionAmount = principalRedeemed + netIncome`.
+
+O valor de principal deve corresponder à parcela efetivamente resgatada e já alocada ao lote. A validação de saldo disponível e de principal máximo por lote permanece responsabilidade da camada de alocação/eventos.
+
+## 21. Validação automatizada após ampliação das entradas e saídas
+
+No commit `f012cf53882216903ebbe7486f931f50f907bd81`, a suíte completa do repositório foi executada pelo GitHub Actions:
+- 78 testes executados;
+- 78 aprovados;
+- 0 falhas.
+
+A cobertura adicional valida valor líquido do resgate incluindo principal, rejeição de principal negativo/não finito e preservação de precisão interna sem arredondamento monetário prematuro.
+
+Execução: https://github.com/eltonsandre/calculadora-investimentos/actions/runs/47614095223

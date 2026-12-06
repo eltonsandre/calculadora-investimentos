@@ -11,12 +11,16 @@ const IOF_NOT_APPLICABLE = 'NOT_APPLICABLE';
  * grossIncomeRedeemed must belong only to the redeemed portion of one lot.
  */
 export function calculateEventTax({
+  principalRedeemed,
   grossIncomeRedeemed,
   elapsedDays,
   incomeTaxProfile,
   iofProfile,
   rules
 }) {
+  if (!Number.isFinite(principalRedeemed) || principalRedeemed < 0) {
+    throw new RangeError('principalRedeemed must be a finite non-negative number');
+  }
   if (!Number.isFinite(grossIncomeRedeemed)) {
     throw new RangeError('grossIncomeRedeemed must be a finite number');
   }
@@ -66,6 +70,7 @@ export function calculateEventTax({
   const netIncome = grossIncomeRedeemed - iof - ir;
 
   return {
+    principalRedeemed,
     grossIncomeRedeemed,
     elapsedDays,
     iofRate,
@@ -73,6 +78,7 @@ export function calculateEventTax({
     irBase,
     irRate,
     ir,
-    netIncome
+    netIncome,
+    netRedemptionAmount: principalRedeemed + netIncome
   };
 }

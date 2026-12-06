@@ -5,56 +5,35 @@ import { readFile } from 'node:fs/promises';
 const fixtureUrl = new URL('../fixtures/tax-rules-synthetic.json', import.meta.url);
 const rules = JSON.parse(await readFile(fixtureUrl, 'utf8'));
 
+import { getIncomeTaxRate, getIofRate } from '../../js/domain/taxation/tax-rates.js';
+import { calculateElapsedCalendarDays } from '../../js/domain/taxation/elapsed-days.js';
+import { calculateEventTax } from '../../js/domain/taxation/calculate-event-tax.js';
+
 function incomeTaxRate(days) {
-  const band = rules.incomeTax.rates.find(({ minDays, maxDays }) =>
-    days >= minDays && (maxDays === null || days <= maxDays)
-  );
-  if (!band) throw new RangeError('No income tax band for elapsed days');
-  return band.rate;
+  return getIncomeTaxRate({ elapsedDays: days, rates: rules.incomeTax.rates });
 }
 
 function iofRate(days) {
-  if (!Number.isInteger(days) || days < 0) throw new RangeError('Invalid elapsed days');
-  return rules.financialOperationsIof.ratesByElapsedDay[days] ?? 0;
+  return getIofRate({
+    elapsedDays: days,
+    ratesByElapsedDay: rules.financialOperationsIof.ratesByElapsedDay
+  });
 }
 
 function calculateReferenceTax({ grossIncome, elapsedDays, incomeTaxProfile, iofProfile }) {
-  if (!Number.isFinite(grossIncome)) {
-    throw new RangeError('Invalid gross income');
-  }
-  const iof = iofProfile === 'REGRESSIVE_FIXED_INCOME'
-    ? grossIncome * iofRate(elapsedDays)
-    : iofProfile === 'ZERO_RATE' || iofProfile === 'NOT_APPLICABLE'
-      ? 0
-      : (() => { throw new Error('IOF profile requires explicit classification'); })();
-
-  const irBase = Math.max(0, grossIncome - iof);
-  const irRate = incomeTaxProfile === 'REGRESSIVE_FIXED_INCOME'
-    ? incomeTaxRate(elapsedDays)
-    : incomeTaxProfile === 'EXEMPT'
-      ? 0
-      : (() => { throw new Error('Unknown income tax profile'); })();
-
-  const ir = irBase * irRate;
-  return { iof, irBase, irRate, ir, netIncome: grossIncome - iof - ir };
+  return calculateEventTax({
+    grossIncomeRedeemed: grossIncome,
+    elapsedDays,
+    incomeTaxProfile,
+    iofProfile: iofProfile === 'ZERO_RATE' ? 'ZERO_RATE'
+      : iofProfile === 'NOT_APPLICABLE' ? 'NOT_APPLICABLE'
+        : iofProfile,
+    rules
+  });
 }
 
 function elapsedDays(appliedAt, eventDate) {
-  const parse = value => {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      throw new RangeError('Invalid ISO civil date');
-    }
-    const date = new Date(value + 'T00:00:00.000Z');
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
-      throw new RangeError('Invalid ISO civil date');
-    }
-    return date;
-  };
-  const start = parse(appliedAt);
-  const end = parse(eventDate);
-  const days = (end - start) / 86_400_000;
-  if (days < 0) throw new RangeError('Event before application');
-  return days;
+  return calculateElapsedCalendarDays({ appliedAt, eventDate });
 }
 
 test('TAX-FIXTURE-001: fixture is explicitly synthetic and scoped to PF resident', () => {

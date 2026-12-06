@@ -154,7 +154,7 @@ class FakeObjectStore {
 
   put(value) {
     return this.transaction.schedule(() => {
-      const key = readKey(value, this.definition.keyPath);
+      const key = encodeKey(readKey(value, this.definition.keyPath));
       this.definition.records.set(key, structuredClone(value));
       return key;
     });

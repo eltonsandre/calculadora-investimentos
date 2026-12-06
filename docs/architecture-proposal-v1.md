@@ -1,6 +1,6 @@
 # Proposta de arquitetura — Tarefa 03
 
-**Status:** proposta revisada para aprovação; nenhuma implementação de arquitetura autorizada ainda.  
+**Status:** arquitetura aprovada; evolução incremental em andamento.  
 **Base:** aplicação estática em HTML, CSS e JavaScript, publicada no GitHub Pages.  
 **Objetivo:** separar domínio financeiro, dados econômicos, simulações e interface sem introduzir backend obrigatório.
 
@@ -198,3 +198,20 @@ A arquitetura só será considerada aprovada quando:
 - decisões arquiteturais essenciais estiverem resolvidas ou explicitamente adiadas;
 - plano de migração e testes estiver aprovado;
 - nenhuma alteração funcional tenha sido introduzida sem validação.
+
+
+### 4.4 Separação entre a calculadora existente e o novo simulador
+
+A aplicação terá módulos acessíveis por navegação própria, com objetivos distintos:
+
+- **Calculadora rápida:** preserva a calculadora existente como está, sem reescrita ou migração imediata. Seu comportamento atual será mantido como referência e sua evolução poderá ocorrer separadamente.
+- **Simulador de investimentos:** concentra a nova experiência baseada na arquitetura UI / Application / Domain / Infrastructure, incluindo lotes, aportes, rentabilidade, tributação e resgates.
+- **Planejamento patrimonial:** poderá ser incorporado como módulo futuro, destinado a metas, aposentadoria e projeções patrimoniais.
+
+Regras de isolamento:
+- A calculadora atual não será adaptada ao novo motor como pré-requisito para a evolução do simulador.
+- Os módulos poderão compartilhar componentes visuais e utilitários somente quando isso não criar dependência entre regras financeiras distintas.
+- A integração entre os módulos ocorrerá pela navegação e por contratos explícitos, não pelo compartilhamento implícito de estado ou lógica de cálculo.
+- A interface atual não será alterada até que a etapa específica de navegação seja planejada e aprovada.
+
+A decisão prioriza preservar a funcionalidade existente e permite evoluir o novo simulador sem uma reescrita ampla ou uma migração arriscada.

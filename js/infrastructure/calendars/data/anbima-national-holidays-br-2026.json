@@ -1,0 +1,30 @@
+{
+  "id": "ANBIMA_NATIONAL_HOLIDAYS_BR_2026",
+  "name": "Feriados nacionais — ANBIMA — 2026",
+  "calendarType": "BANKING_NATIONAL_HOLIDAYS",
+  "country": "BR",
+  "year": 2026,
+  "source": {
+    "name": "ANBIMA",
+    "url": "https://www.anbima.com.br/feriados/fer_nacionais/2026.asp",
+    "retrievedAt": "2026-12-06",
+    "publishedAt": null,
+    "sourceNote": "A ANBIMA informa que a listagem considera feriados sem sensibilização das Reservas Bancárias; não inclui feriados municipais, eleições nem o último dia do ano."
+  },
+  "weekendDays": [0, 6],
+  "holidays": [
+    { "date": "2026-01-01", "name": "Confraternização Universal" },
+    { "date": "2026-02-16", "name": "Carnaval" },
+    { "date": "2026-02-17", "name": "Carnaval" },
+    { "date": "2026-04-03", "name": "Paixão de Cristo" },
+    { "date": "2026-04-21", "name": "Tiradentes" },
+    { "date": "2026-05-01", "name": "Dia do Trabalho" },
+    { "date": "2026-06-04", "name": "Corpus Christi" },
+    { "date": "2026-09-07", "name": "Independência do Brasil" },
+    { "date": "2026-10-12", "name": "Nossa Senhora Aparecida" },
+    { "date": "2026-11-02", "name": "Finados" },
+    { "date": "2026-11-15", "name": "Proclamação da República" },
+    { "date": "2026-11-20", "name": "Dia Nacional de Zumbi e da Consciência Negra" },
+    { "date": "2026-12-25", "name": "Natal" }
+  ]
+}

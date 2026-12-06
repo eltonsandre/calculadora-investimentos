@@ -484,3 +484,35 @@ A execução Node.js isolada da suíte de verificação disponível, incluindo o
 - 0 falhas.
 
 A execução foi feita em ambiente temporário com cópias dos módulos e fixtures necessários; não equivale a uma execução de `npm test` no checkout completo do GitHub. O workflow remoto ainda precisa confirmar o commit no repositório.
+
+
+## 25. Integração inicial entre rentabilidade e tributação — CDB prefixado
+
+Foi criado `js/application/use-cases/simulate-cdb-fixed-rate-redemption.js`, um caso de uso integrado e restrito a **resgate integral de um único lote de CDB prefixado**.
+
+Fluxo:
+1. valida o lote CDB e o conjunto versionado de regras tributárias;
+2. calcula dias úteis entre aplicação e avaliação com o calendário injetado;
+3. calcula o saldo bruto pelo motor de CDB prefixado (taxa efetiva anual, base 252 DU);
+4. deriva o rendimento bruto do lote como saldo bruto menos principal;
+5. chama o caso de uso tributário, que calcula prazo em dias corridos e resolve os perfis de IR/IOF;
+6. retorna saldo bruto, rendimento, impostos e valor líquido estimado.
+
+A integração mantém calendários separados: dias úteis para acumulação do CDB; dias corridos para prazo tributário.
+
+Testes de integração em `tests/integration/taxation/cdb-fixed-rate-redemption.test.js` cobrem:
+- composição de rentabilidade e tributação em um lote;
+- avaliação na própria data de aplicação;
+- exclusão de feriado informado pelo calendário injetado;
+- diferença entre dias úteis de rendimento e dias corridos tributários;
+- rejeição de produto fora do escopo, regras ausentes e avaliação anterior à aplicação.
+
+**Limites desta entrega:**
+- somente CDB prefixado;
+- somente resgate integral de um lote;
+- calendário e regras tributárias são injetados pelo chamador;
+- fixture tributária continua sintética;
+- não há alocação de resgates parciais, consolidação de múltiplos lotes, motor de custos ou integração com UI;
+- a execução de GitHub Actions para os commits desta integração ainda precisa ser confirmada.
+
+Esta integração é uma primeira prova do fluxo de domínio/application, não um simulador financeiro de produção completo.

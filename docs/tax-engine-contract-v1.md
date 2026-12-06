@@ -363,3 +363,17 @@ Limitações ainda abertas:
 - execução dos testes no checkout completo e integração com a aplicação.
 
 A implementação não deve ser interpretada como motor tributário completo nem como cálculo fiscal oficial.
+
+
+## 19. Validação automatizada da implementação inicial
+
+A suíte completa foi executada pelo GitHub Actions no commit `9f45d11decc03b65f67584dda0ebe6ce7c30cc32`:
+- 74 testes executados;
+- 74 aprovados;
+- 0 falhas.
+
+A primeira execução encontrou um caminho relativo incorreto em `tests/unit/calendar-from-dataset.test.js`. O caminho foi corrigido e a execução seguinte passou integralmente.
+
+Foi adicionado o workflow `.github/workflows/test.yml`, que executa `npm test` em pushes e pull requests.
+
+Execução aprovada: https://github.com/eltonsandre/calculadora-investimentos/actions/runs/47613963829

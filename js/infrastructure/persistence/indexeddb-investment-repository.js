@@ -183,6 +183,42 @@ export function createIndexedDbInvestmentRepository({
     return Object.freeze(value);
   }
 
+  async function createPortfolio({ portfolio, lots } = {}) {
+    if (!portfolio || typeof portfolio !== 'object') {
+      throw new IndexedDbInvestmentRepositoryError('INVALID_PORTFOLIO', 'portfolio is required');
+    }
+    assertPortfolioId(portfolio.id);
+    if (!Array.isArray(lots)) {
+      throw new IndexedDbInvestmentRepositoryError('INVALID_LOTS', 'lots must be an array');
+    }
+    assertUnique(lots, lot => lot?.id, 'DUPLICATE_LOT_ID');
+    for (const lot of lots) {
+      if (!lot || typeof lot !== 'object' || typeof lot.id !== 'string' || lot.id.trim() === '') {
+        throw new IndexedDbInvestmentRepositoryError('INVALID_LOT', 'Every initial lot must have an id');
+      }
+    }
+
+    const db = await openDatabase();
+    const transaction = db.transaction(['portfolios', 'lots'], 'readwrite');
+    const done = transactionToPromise(transaction);
+    const portfolioStore = transaction.objectStore('portfolios');
+    const lotStore = transaction.objectStore('lots');
+    portfolioStore.add(portfolio);
+    for (const lot of lots) {
+      lotStore.add({ ...lot, portfolioId: portfolio.id });
+    }
+    try {
+      await done;
+    } catch (error) {
+      throw new IndexedDbInvestmentRepositoryError(
+        'PORTFOLIO_CREATE_FAILED',
+        'The portfolio and its initial lots could not be created atomically',
+        error
+      );
+    }
+    return Object.freeze({ portfolioId: portfolio.id, lotCount: lots.length });
+  }
+
   async function savePortfolio({ id, ...portfolio } = {}) {
     assertPortfolioId(id);
     const db = await openDatabase();
@@ -201,6 +237,7 @@ export function createIndexedDbInvestmentRepository({
   }
 
   return Object.freeze({
+    createPortfolio,
     savePortfolio,
     getPortfolio,
     getPortfolioLots,

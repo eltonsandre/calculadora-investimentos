@@ -1,7 +1,7 @@
 # Contrato do Motor Tributário — v1
 
 **Projeto:** InvestLab  
-**Status:** proposta para revisão e aprovação; nenhuma implementação de produção nesta etapa.  
+**Status:** contrato aprovado pelo responsável pelo produto; implementação ainda não iniciada.  
 **Escopo inicial:** pessoa física residente no Brasil, aplicações de renda fixa e eventos de resgate por lote.  
 **Data de referência normativa da pesquisa:** 06/12/2026.
 
@@ -295,12 +295,27 @@ Não assumir isenção nem tributação quando o perfil do produto for desconhec
 - Receita Federal — Perguntas e Respostas IRPF 2026, perguntas 738 e 741 — rendimentos isentos de pessoa física e poupança: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf
 - CVM — Livro TOP Planejamento Financeiro Pessoal, seção sobre renda fixa e IOF — base de IR após IOF: https://www.gov.br/investidor/pt-br/educacional/publicacoes-educacionais/livros-cvm/livro-top-planejamento-financeiro-pessoal/
 
-## 14. Decisões que precisam de aprovação antes da implementação
+## 14. Decisões aprovadas pelo responsável pelo produto
 
-1. Confirmar o escopo inicial como pessoa física residente no Brasil.
-2. Confirmar se a primeira entrega cobre CDB, Tesouro Direto, LCI, LCA e poupança, mantendo outros produtos fora.
-3. Confirmar que o Motor Tributário recebe o rendimento bruto já alocado à parcela resgatada, sem definir rateio/FIFO.
-4. Confirmar a contagem de prazo em dias corridos como diferença entre datas civis, com data da aplicação excluída.
-5. Confirmar que o motor retorna valores sem arredondamento interno e deixa a regra de retenção operacional para validação específica.
+As cinco decisões abaixo foram confirmadas:
 
-Nenhum código de produção deve ser alterado antes da aprovação deste contrato.
+1. **Perfil:** pessoa física residente no Brasil (`INDIVIDUAL_RESIDENT_BR`). Pessoa jurídica e não residentes ficam fora da primeira versão.
+2. **Produtos:** CDB, Tesouro Direto, LCI, LCA e poupança. Outros produtos permanecem fora do escopo inicial.
+3. **Alocação em resgates parciais:** o motor recebe o rendimento bruto já atribuído à parcela resgatada. Não calcula FIFO nem rateio proporcional; a camada responsável por alocação deve fornecer esse valor.
+4. **Prazo tributário:** dias corridos, calculados pela diferença entre as datas civis `eventDate - appliedAt`; a data de aplicação não é contada como dia decorrido.
+5. **Precisão:** preservar precisão interna e não arredondar intermediários. A apresentação formata BRL com duas casas; equivalência com retenção efetiva deverá ser validada separadamente por produto e regra operacional.
+
+Essas decisões fecham o escopo funcional da v1, mas não substituem a confirmação da classificação tributária de cada produto e da legislação vigente na data do evento.
+
+## 15. Próxima etapa
+
+A próxima etapa é criar fixtures sintéticas e testes automatizados para:
+- limites da tabela regressiva de IR;
+- tabela regressiva de IOF;
+- ordem IOF → base de IR → IR;
+- perfis tributários de CDB, Tesouro Direto, LCI, LCA e poupança;
+- datas inválidas e contagem em dias corridos;
+- eventos parciais já alocados por lote;
+- ausência de arredondamento prematuro.
+
+A implementação de produção só começa depois da revisão e aprovação dos casos de teste.

@@ -231,3 +231,6 @@ Cada resgate gera um evento de histórico com os valores e parâmetros usados no
 A gravação dos eventos e dos lotes atualizados deve ocorrer em uma única transação IndexedDB. A chave composta do evento impede a inserção repetida do mesmo `eventId` na mesma carteira; se houver duplicidade, a transação inteira é abortada e os saldos não são atualizados.
 
 O repositório não substitui backup. Os dados permanecem locais ao navegador/dispositivo e podem ser perdidos se o armazenamento do navegador for limpo. Sincronização em nuvem, exportação/importação e recuperação entre dispositivos ficam fora desta etapa.
+
+
+A suíte automatizada testa o contrato transacional do adaptador com um test double de IndexedDB. Antes da integração com a interface, a implementação também deverá ser exercitada em navegadores reais (ao menos Chromium e Firefox), pois o test double não substitui a validação de compatibilidade e comportamento da API nativa.

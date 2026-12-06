@@ -13,22 +13,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { countBusinessDays } from '../../../js/domain/dates/accrual-period.js';
+import { createTestCalendar } from '../../fixtures/financial-calendar.js';
 
-function createCalendar({ holidays = [], weekendDays = [0, 6] } = {}) {
-  const holidaySet = new Set(holidays);
-
-  return {
-    id: 'test-calendar',
-    isBusinessDay(isoDate) {
-      const [year, month, day] = isoDate.split('-').map(Number);
-      const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-      return !weekendDays.includes(weekday) && !holidaySet.has(isoDate);
-    }
-  };
-}
-
-const standardCalendar = createCalendar();
-const calendarWithHoliday = createCalendar({
+const standardCalendar = createTestCalendar();
+const calendarWithHoliday = createTestCalendar({
   holidays: ['2026-01-13']
 });
 

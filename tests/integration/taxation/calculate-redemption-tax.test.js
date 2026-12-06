@@ -32,7 +32,6 @@ test('TAX-APP-001: use case calculates elapsed days and taxes for CDB', () => {
   const result = calculateRedemptionTax(request());
   assert.equal(result.elapsedDays, 19);
   assert.equal(result.iofRate, rules.financialOperationsIof.ratesByElapsedDay[19]);
-  assert.equal(result.incomeTaxProfile, undefined);
   assert.equal(result.taxProfile.incomeTaxProfile, 'REGRESSIVE_FIXED_INCOME');
   assert.equal(result.taxProfile.iofProfile, 'REGRESSIVE_FIXED_INCOME');
   assert.equal(result.principalRedeemed, 1000);

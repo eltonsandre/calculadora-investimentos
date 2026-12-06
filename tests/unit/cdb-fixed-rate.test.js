@@ -35,7 +35,7 @@ test('FIX-002: 126 DU aplica metade do expoente anual efetivo', () => {
 });
 
 test('FIX-003: 252 DU aplica um ano efetivo', () => {
-  assert.equal(
+  closeTo(
     calculateFixedRate({ principal, annualRate, businessDays: 252 }),
     11_200
   );

@@ -112,20 +112,39 @@ export function createIndexedDbInvestmentRepository({
       }
     }
 
+    const updatedLotIds = new Set(updatedLots.map(lot => lot.id));
+    for (const event of events) {
+      if (!updatedLotIds.has(event.lotId)) {
+        throw new IndexedDbInvestmentRepositoryError(
+          'EVENT_LOT_NOT_UPDATED',
+          'Every redemption event must reference a lot included in the atomic update'
+        );
+      }
+    }
+
     const db = await openDatabase();
-    const transaction = db.transaction(['events', 'lots'], 'readwrite');
+    const transaction = db.transaction(['portfolios', 'events', 'lots'], 'readwrite');
     const done = transactionToPromise(transaction);
+    let portfolioMissing = false;
 
     try {
-      const eventStore = transaction.objectStore('events');
-      const lotStore = transaction.objectStore('lots');
+      const portfolioRequest = transaction.objectStore('portfolios').get(portfolioId);
+      portfolioRequest.onsuccess = () => {
+        if (!portfolioRequest.result) {
+          portfolioMissing = true;
+          transaction.abort();
+          return;
+        }
 
-      for (const event of events) {
-        eventStore.add({ ...event, portfolioId });
-      }
-      for (const lot of updatedLots) {
-        lotStore.put({ ...lot, portfolioId });
-      }
+        const eventStore = transaction.objectStore('events');
+        const lotStore = transaction.objectStore('lots');
+        for (const event of events) {
+          eventStore.add({ ...event, portfolioId });
+        }
+        for (const lot of updatedLots) {
+          lotStore.put({ ...lot, portfolioId });
+        }
+      };
 
       await done;
       return Object.freeze({
@@ -138,6 +157,12 @@ export function createIndexedDbInvestmentRepository({
         transaction.abort();
       } catch {
         // The transaction may already have been aborted by IndexedDB.
+      }
+      if (portfolioMissing) {
+        throw new IndexedDbInvestmentRepositoryError(
+          'PORTFOLIO_NOT_FOUND',
+          'The target portfolio does not exist'
+        );
       }
       if (error instanceof IndexedDbInvestmentRepositoryError) throw error;
       throw new IndexedDbInvestmentRepositoryError(

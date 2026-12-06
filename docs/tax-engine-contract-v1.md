@@ -562,3 +562,42 @@ Execução: https://github.com/eltonsandre/calculadora-investimentos/actions/run
 A primeira execução da nova suíte identificou duas expectativas incorretas de dias úteis nos testes (261/260); a contagem real do calendário sintético era 265/264. As expectativas foram corrigidas e a execução integral subsequente passou.
 
 **Limites desta entrega:** continua restrita a resgate integral de lotes CDB prefixados. Não implementa seleção de lotes, resgate parcial, FIFO, custos, outros produtos ou UI. As regras tributárias e o calendário usados nos testes são fixtures sintéticas, não dados de produção nem validação fiscal oficial.
+
+
+## 27. Resgate parcial de lote CDB prefixado — alocação proporcional
+
+Foi implementado `js/application/use-cases/simulate-cdb-fixed-rate-partial-redemption.js` para simular um resgate parcial de um único lote CDB prefixado.
+
+### Contrato
+
+Entradas:
+- `taxpayerProfile`;
+- `lot`, contendo `id`, `productId`, `appliedAt`, `principal` e `annualRate`;
+- `eventId` único para identificar o evento de resgate;
+- `grossRedemptionAmount`, valor bruto total solicitado;
+- `valuationDate`, calendário de dias úteis e conjunto versionado de regras tributárias.
+
+O valor bruto solicitado é alocado proporcionalmente ao saldo bruto do lote:
+- `redemptionFraction = grossRedemptionAmount / grossBalance`;
+- `principalRedeemed = principal × redemptionFraction`;
+- `grossIncomeRedeemed = grossIncome × redemptionFraction`.
+
+O rendimento atribuído à parcela é então enviado ao caso de uso tributário existente. IOF e IR são calculados somente sobre esse rendimento, respeitando o prazo corrido desde a data original de aplicação.
+
+### Preservação do lote
+
+A saída inclui:
+- valor bruto resgatado e fração do lote;
+- principal e rendimento bruto atribuídos ao evento;
+- saldo bruto, principal e rendimento remanescentes;
+- `updatedLot`, com principal remanescente e preservação de `appliedAt`, `annualRate` e demais metadados do lote.
+
+Como a retirada reduz principal e rendimento pela mesma fração, recalcular o lote remanescente com a taxa original e desde a data original preserva a trajetória de acumulação composta para resgates posteriores. Cada novo evento deve receber um `eventId` próprio.
+
+Um valor bruto igual ao saldo bruto total é aceito como resgate integral e deixa principal remanescente igual a zero. Valores nulos, negativos, não finitos ou superiores ao saldo bruto são rejeitados.
+
+### Testes e limites
+
+Foram adicionados nove casos de integração em `tests/integration/taxation/cdb-fixed-rate-partial-redemption.test.js`, incluindo rateio, tributação da parcela, preservação de data/taxa, resgates sucessivos, resgate integral, validações e imutabilidade.
+
+Esta entrega cobre somente um lote CDB prefixado por chamada. Não implementa seleção/consolidação de múltiplos lotes parciais, persistência de eventos, histórico armazenado, FIFO, custos, outros produtos ou UI. O chamador deve persistir o evento e o `updatedLot` de forma transacional para evitar perda ou duplicidade de resgates. As fixtures tributárias e de calendário dos testes continuam sintéticas; não constituem validação fiscal ou operacional de produção.

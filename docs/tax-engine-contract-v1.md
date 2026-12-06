@@ -631,3 +631,19 @@ A função é determinística e não modifica os objetos recebidos. O chamador d
 Foram adicionados dez testes de integração em `tests/integration/taxation/cdb-fixed-rate-partial-portfolio-redemption.test.js`, cobrindo cálculos independentes, prazos tributários distintos, consolidação, lotes não selecionados, equivalência com simulações individuais, validações e imutabilidade.
 
 O escopo permanece restrito a CDB prefixado. Não há suporte nesta entrega a outros produtos, taxas pós-fixadas, persistência de eventos, controle de idempotência fora da chamada, execução transacional em armazenamento ou UI. As fixtures de calendário e tributação são sintéticas e não representam validação fiscal/operacional de produção.
+
+
+## 29. Histórico de eventos e persistência local
+
+Foi implementado o adaptador `js/infrastructure/persistence/indexeddb-investment-repository.js`, com armazenamento local no navegador:
+- `portfolios`: metadados das carteiras;
+- `lots`: lotes identificados pela chave composta `(portfolioId, id)`;
+- `events`: eventos identificados pela chave composta `(portfolioId, eventId)`.
+
+A criação inicial da carteira e dos lotes é atômica. A gravação de eventos de resgate e lotes atualizados também ocorre em uma única transação read-write. A inserção de evento usa `add`, não `put`: um `eventId` já existente causa falha e aborta a transação, evitando atualizar os saldos novamente.
+
+Foi criado `js/application/use-cases/record-cdb-partial-portfolio-redemption.js`, que transforma os resultados de simulação em registros imutáveis de evento e envia eventos e lotes atualizados juntos ao contrato do repositório.
+
+Testes de integração cobrem o mapeamento dos eventos, a chamada atômica do repositório e a persistência IndexedDB quando a API está disponível no ambiente de teste, incluindo duplicidade de evento e rollback.
+
+**Limites:** persistência local apenas, sem sincronização em nuvem, backup automático, exportação/importação, controle multi-dispositivo ou UI de histórico. O IndexedDB não deve ser tratado como backup permanente; o usuário pode perder dados ao limpar os dados do navegador ou trocar de dispositivo. O histórico registra a memória do cálculo e a versão de regras usada; fixtures sintéticas continuam não sendo regras fiscais oficiais.

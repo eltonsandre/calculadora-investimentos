@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-import { createCalendarFromDataset } from '../../../js/infrastructure/calendars/calendar-from-dataset.js';
+import { createCalendarFromDataset } from '../../js/infrastructure/calendars/calendar-from-dataset.js';
 
 const datasetUrl = new URL(
-  '../../../js/infrastructure/calendars/data/anbima-national-holidays-br-2026.json',
+  '../../js/infrastructure/calendars/data/anbima-national-holidays-br-2026.json',
   import.meta.url
 );
 const dataset = JSON.parse(await readFile(datasetUrl, 'utf8'));

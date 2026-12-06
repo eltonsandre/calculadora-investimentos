@@ -458,3 +458,29 @@ Os 11 casos de `tax-profile-resolution.test.js` foram executados em ambiente Nod
 - 0 falhas.
 
 Essa execução valida os casos específicos do resolvedor, mas não substitui a execução de `npm test` no checkout completo nem a confirmação do GitHub Actions para os commits desta alteração.
+
+
+## 24. Caso de uso da camada Application
+
+Foi implementado `js/application/use-cases/calculate-redemption-tax.js` para orquestrar um único subevento de resgate já alocado a um lote.
+
+Responsabilidades:
+1. exigir evento e versão de conjunto de regras;
+2. verificar se `event.ruleSetVersion` corresponde a `rules.ruleSetId`;
+3. calcular dias corridos usando `calculateElapsedCalendarDays`;
+4. resolver os perfis independentes de IR e IOF pelo resolvedor de produto;
+5. chamar `calculateEventTax` com os valores já alocados;
+6. devolver a memória de cálculo junto com identificação do evento, lote, perfil tributário e versão das regras.
+
+O caso de uso não seleciona lotes, não calcula rendimento, não consulta serviços externos e não altera a UI. O chamador continua responsável por entregar `principalRedeemed` e `grossIncomeRedeemed` referentes à mesma parcela de um único lote.
+
+Testes de integração adicionados em `tests/integration/taxation/calculate-redemption-tax.test.js` cobrem CDB, LCA, bloqueio de LCI, versão ausente/incompatível, datas inválidas, ordem cronológica, contribuinte não suportado, identidade do evento e contagem de dias civis.
+
+### Execução isolada
+
+A execução Node.js isolada da suíte de verificação disponível, incluindo os novos casos do fluxo Application, terminou com:
+- 51 testes executados;
+- 51 aprovados;
+- 0 falhas.
+
+A execução foi feita em ambiente temporário com cópias dos módulos e fixtures necessários; não equivale a uma execução de `npm test` no checkout completo do GitHub. O workflow remoto ainda precisa confirmar o commit no repositório.

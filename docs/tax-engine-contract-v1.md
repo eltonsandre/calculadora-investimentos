@@ -415,3 +415,36 @@ A matriz confirma:
 - LCI: IR isento para PF, mas não copiar automaticamente o IOF zero da LCA. O art. 32, §1º, I, abrange operações de renda fixa e o §2º, V, não lista LCI. O cálculo de IOF permanece bloqueado até classificação da operação concreta.
 
 Fontes oficiais e ressalvas de vigência estão detalhadas na matriz. Nenhum perfil legal foi codificado como regra de produção nesta revisão documental.
+
+
+## 23. Resolvedor de perfis por produto
+
+Foi implementado `js/domain/taxation/resolve-product-tax-profile.js`.
+
+Contrato:
+- recebe `productId`, `taxpayerProfile` e `rules`;
+- exige perfil `INDIVIDUAL_RESIDENT_BR`;
+- exige conjunto de regras identificado por `ruleSetId` e compatível com o perfil de contribuinte;
+- lê a classificação explícita em `rules.productTaxProfiles`;
+- resolve IR e IOF separadamente para os identificadores consumidos por `calculateEventTax`;
+- retorna produto, contribuinte, perfis resolvidos, identificador do conjunto de regras e data de referência;
+- não calcula impostos, não consulta rede e não infere classificação ausente.
+
+Mapeamentos aceitos:
+- `REGRESSIVE_FIXED_INCOME` → perfil de IR/IOF regressivo;
+- `EXEMPT_INDIVIDUAL_RESIDENT_BR` → perfil de IR isento;
+- `ZERO_RATE_ART_32_PARAGRAPH_2_ITEM_V` → IOF zero;
+- `NOT_APPLICABLE_TO_STANDARD_SAVINGS_DEPOSIT` → IOF não aplicável ao depósito padrão de poupança.
+
+Falhas explícitas:
+- produto desconhecido: `UNKNOWN_PRODUCT`;
+- contribuinte fora do escopo: `UNSUPPORTED_TAXPAYER_PROFILE`;
+- conjunto de regras inválido: `INVALID_RULE_SET`;
+- perfil de IR não reconhecido: `UNRESOLVED_INCOME_TAX_PROFILE`;
+- perfil de IOF ausente ou não reconhecido: `UNRESOLVED_IOF_PROFILE`.
+
+A LCI permanece intencionalmente sem resolução enquanto a fixture indicar classificação de IOF pendente. O resolvedor não converte esse estado em zero nem na tabela regressiva genérica.
+
+Testes adicionados em `tests/unit/tax-profile-resolution.test.js` cobrem CDB, Tesouro Direto, LCA, poupança, LCI bloqueada, produto desconhecido, contribuinte não suportado, conjunto de regras inválido, classificação ausente, imutabilidade do resultado e compatibilidade da saída com `calculateEventTax`.
+
+**Limite importante:** o conjunto usado nos testes continua sendo `tax-rules-synthetic.json`, explicitamente sintético. O resolvedor é código de domínio implementado; isto não cria ainda um conjunto de regras legais de produção nem integra o resolvedor à UI ou ao fluxo de resgate.

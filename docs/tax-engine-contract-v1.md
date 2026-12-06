@@ -1,7 +1,7 @@
 # Contrato do Motor Tributário — v1
 
 **Projeto:** InvestLab  
-**Status:** contrato aprovado pelo responsável pelo produto; implementação ainda não iniciada.  
+**Status:** contrato aprovado; primeiros primitivos do domínio implementados. Integração e validação completa ainda pendentes.  
 **Escopo inicial:** pessoa física residente no Brasil, aplicações de renda fixa e eventos de resgate por lote.  
 **Data de referência normativa da pesquisa:** 06/12/2026.
 
@@ -307,9 +307,9 @@ As cinco decisões abaixo foram confirmadas:
 
 Essas decisões fecham o escopo funcional da v1, mas não substituem a confirmação da classificação tributária de cada produto e da legislação vigente na data do evento.
 
-## 15. Próxima etapa
+## 15. Fixtures e testes de referência
 
-A próxima etapa é criar fixtures sintéticas e testes automatizados para:
+Foram criadas fixtures sintéticas e testes automatizados para:
 - limites da tabela regressiva de IR;
 - tabela regressiva de IOF;
 - ordem IOF → base de IR → IR;
@@ -318,7 +318,7 @@ A próxima etapa é criar fixtures sintéticas e testes automatizados para:
 - eventos parciais já alocados por lote;
 - ausência de arredondamento prematuro.
 
-A implementação de produção só começa depois da revisão e aprovação dos casos de teste.
+Os casos de referência foram aprovados como base para a implementação inicial do domínio. Os testes devem ser executados contra as funções reais antes de integrar o motor à aplicação.
 
 
 ## 16. Classificação de IOF por produto refinada
@@ -344,3 +344,22 @@ Foram adicionados:
 Esses testes usam funções de referência definidas no próprio arquivo de teste. Eles ainda não importam um módulo de produção do Motor Tributário e, portanto, não comprovam que o motor esteja implementado. A etapa seguinte deverá executar os testes contra as funções reais de domínio, mantendo os vetores esperados independentes.
 
 A tabela de IR foi conferida na Lei nº 11.033/2004, art. 1º. A tabela de IOF e as hipóteses expressas de alíquota zero foram conferidas no Decreto nº 6.306/2007, art. 32 e Anexo.
+
+
+## 18. Primeiros primitivos do domínio implementados
+
+Arquivos adicionados:
+- `js/domain/taxation/elapsed-days.js`: valida datas civis ISO e calcula dias corridos em UTC.
+- `js/domain/taxation/tax-rates.js`: seleciona alíquotas a partir de tabelas versionadas injetadas.
+- `js/domain/taxation/calculate-event-tax.js`: calcula IOF, base de IR, IR e rendimento líquido para um subevento previamente alocado.
+
+Os módulos não fazem requisições HTTP, não acessam DOM e não escolhem lotes. As tabelas são fornecidas como dados externos; a fixture de testes não é uma regra de produção.
+
+Limitações ainda abertas:
+- validação do perfil do contribuinte e da vigência/versão do conjunto de regras na camada de aplicação;
+- classificação definitiva do produto, especialmente LCI;
+- política de arredondamento operacional de retenção;
+- custos e valor líquido total do resgate;
+- execução dos testes no checkout completo e integração com a aplicação.
+
+A implementação não deve ser interpretada como motor tributário completo nem como cálculo fiscal oficial.

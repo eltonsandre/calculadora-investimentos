@@ -138,4 +138,4 @@ Após aprovação do calendário nacional ANBIMA como referência inicial para o
 Fonte oficial do dataset: https://www.anbima.com.br/feriados/fer_nacionais/2026.asp  
 Data de consulta registrada: 2026-12-06.
 
-A função adaptadora ainda não está conectada ao motor de rentabilidade. Essa integração depende da confirmação da convenção específica do CDB prefixado.
+O dataset marca 31/12/2026 como data sem classificação pela fonte e o adaptador lança erro ao consultá-la, em vez de presumir que seja dia útil. Datas fora do ano coberto também são rejeitadas. Feriados locais não são conhecidos por este dataset nacional.\n\nA função adaptadora ainda não está conectada ao motor de rentabilidade. Essa integração depende da confirmação da convenção específica do CDB prefixado.

@@ -78,7 +78,7 @@ A resolução deve retornar separadamente `incomeTaxProfile` e `iofProfile`. Ise
 
 ## 6. Fontes oficiais consultadas
 
-- Lei 11.033/2004, arts. 1º e 3º, texto compilado: https://www.planalto.gov.br/ccivil_03/leis/2004/l11.033compilado.htm
+- Lei 11.033/2004, arts. 1º e 3º, texto compilado: https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm
 - Decreto 6.306/2007, arts. 25 a 35, em especial art. 32, §§1º e 2º, V: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm
 - Receita Federal, Perguntas e Respostas IRPF 2026, pergunta 738: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf
 - Tesouro Nacional, Compra de Títulos Públicos, seção “Quais os impostos que incidem sobre as aplicações em títulos públicos?”: https://www.gov.br/tesouronacional/pt-br/perguntas-frequentes/divida-publica/compra-de-titulos-publicos

@@ -171,9 +171,9 @@ Os perfis abaixo são destinados a pessoa física residente no Brasil. O enquadr
 |---|---|---|---|
 | CDB | Tabela regressiva | Tabela regressiva quando aplicável | Perfil inicial tributável |
 | Tesouro Direto | Tabela regressiva | Tabela regressiva quando aplicável | Confirmar evento e regras operacionais do título |
-| LCI | Isento para PF, conforme legislação aplicável | Não fixar automaticamente sem confirmar incidência e possibilidade de resgate antecipado do contrato | Exige perfil específico |
-| LCA | Isento para PF, conforme legislação aplicável | Alíquota zero conforme art. 32, § 2º, V, do Decreto 6.306/2007 | Confirmar características do título |
-| Poupança | Isento para PF | Fora da tabela padrão de IOF de renda fixa | Tratar como perfil próprio |
+| LCI | Isento para PF, conforme legislação aplicável | Classificação contratual e legal obrigatória; não presumir zero nem aplicar tabela genérica sem validação | Perfil deliberadamente bloqueado até classificação |
+| LCA | Isento para PF, conforme legislação aplicável | Alíquota zero conforme art. 32, § 2º, V, do Decreto 6.306/2007 | Perfil próprio |
+| Poupança | Isento para PF | Não aplicável ao depósito de poupança padrão | Perfil próprio |
 
 Outros instrumentos isentos só devem ser incluídos após identificar a base legal, os requisitos do investidor, o tipo de emissão e a vigência. A isenção de um produto não pode ser inferida apenas pelo nome comercial.
 
@@ -319,3 +319,28 @@ A próxima etapa é criar fixtures sintéticas e testes automatizados para:
 - ausência de arredondamento prematuro.
 
 A implementação de produção só começa depois da revisão e aprovação dos casos de teste.
+
+
+## 16. Classificação de IOF por produto refinada
+
+A classificação da primeira versão foi refinada com base no texto compilado do Decreto nº 6.306/2007:
+- **CDB e Tesouro Direto:** perfil de renda fixa sujeito à tabela do art. 32, observadas as características do título e do evento.
+- **LCA:** alíquota zero expressamente prevista no art. 32, § 2º, V.
+- **LCI:** não atribuir automaticamente alíquota zero. O perfil deve exigir classificação contratual e jurídica explícita antes de calcular um resgate antecipado; sem isso, o motor falha de forma segura.
+- **Poupança:** manter perfil separado do resgate de títulos de renda fixa. O rendimento de depósito de poupança de pessoa física é isento de IR; não aplicar automaticamente a tabela de IOF do art. 32 ao depósito padrão.
+
+Fontes:
+- Decreto nº 6.306/2007, art. 32, §§ 1º e 2º, V: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306compilado.htm
+- Receita Federal, Perguntas e Respostas IRPF 2026, perguntas 738 e 741: https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf
+
+Esta classificação é uma regra de produto inicial para simulação e deve ser revalidada contra a documentação do instrumento concreto e a legislação vigente na data do evento.
+
+## 17. Escopo dos testes de referência criados
+
+Foram adicionados:
+- `tests/fixtures/tax-rules-synthetic.json`: tabelas e perfis para testes determinísticos, explicitamente sintéticos;
+- `tests/unit/tax-reference-cases.test.js`: casos de referência para faixas de IR, tabela IOF, sequência de cálculo, perfis, datas e independência por lote.
+
+Esses testes usam funções de referência definidas no próprio arquivo de teste. Eles ainda não importam um módulo de produção do Motor Tributário e, portanto, não comprovam que o motor esteja implementado. A etapa seguinte deverá executar os testes contra as funções reais de domínio, mantendo os vetores esperados independentes.
+
+A tabela de IR foi conferida na Lei nº 11.033/2004, art. 1º. A tabela de IOF e as hipóteses expressas de alíquota zero foram conferidas no Decreto nº 6.306/2007, art. 32 e Anexo.

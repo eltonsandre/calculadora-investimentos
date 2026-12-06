@@ -1,7 +1,7 @@
 # Integração de calendários financeiros — v1
 
 **Projeto:** InvestLab  
-**Status:** levantamento de fontes concluído; mapeamento produto/calendário aguardando validação antes de implementar dados operacionais.
+**Status:** calendário nacional ANBIMA 2026 aprovado como referência inicial para o CDB prefixado; dataset versionado e adaptador implementados. A convenção definitiva do produto e o calendário CDI ainda exigem validação.
 
 ## 1. Objetivo
 
@@ -101,7 +101,7 @@ Para B3, o modelo deverá ser mais expressivo que `holidays[]`: cada data pode t
 
 | Uso | Calendário candidato | Observação |
 |---|---|---|
-| CDB prefixado com base 252 DU | ANBIMA_BANKING_BR | Candidato para dias úteis bancários nacionais; confirmar convenção do produto antes de fixar |
+| CDB prefixado com base 252 DU | ANBIMA_NATIONAL_HOLIDAYS_BR_2026 | Referência inicial aprovada; dataset cobre apenas feriados nacionais publicados pela ANBIMA e finais de semana. Confirmar convenção contratual do produto antes de tratar como calendário definitivo |
 | CDB pós-fixado CDI | Calendário definido pela convenção da série/fator CDI | Não presumir que seja o mesmo calendário do CDB prefixado |
 | Produto/fluxo que dependa de pregão B3 | B3 por segmento/serviço | Não usar apenas um indicador genérico de pregão |
 | Feriados civis gerais | date-holidays | Apoio; nunca autoridade financeira única |
@@ -123,3 +123,19 @@ Para B3, o modelo deverá ser mais expressivo que `holidays[]`: cada data pode t
 - B3 — calendário de negociação 2026: https://www.b3.com.br/pt_br/noticias/calendario-de-negociacao-da-b3-confira-o-funcionamento-da-bolsa-em-2026.htm
 - date-holidays — repositório e documentação: https://github.com/commenthol/date-holidays
 - date-holidays — versões publicadas: https://www.npmjs.com/package/date-holidays?activeTab=versions
+
+
+## 8. Implementação inicial — ANBIMA 2026
+
+Após aprovação do calendário nacional ANBIMA como referência inicial para o CDB prefixado, foram adicionados:
+
+- `js/infrastructure/calendars/data/anbima-national-holidays-br-2026.json`: os 13 feriados nacionais listados pela página oficial da ANBIMA para 2026, com metadados da fonte e data de consulta.
+- `js/infrastructure/calendars/calendar-from-dataset.js`: adaptador que expõe `id` e `isBusinessDay(isoDate)`, valida datas e rejeita consultas fora do ano coberto.
+- `tests/unit/calendar-from-dataset.test.js`: testes de feriado, dia útil, fim de semana, limite de cobertura e data inválida.
+
+**Limites explícitos do dataset:** a própria ANBIMA informa que a lista não inclui feriados municipais, eleições nem o último dia do ano; o critério é a ausência de sensibilização das Reservas Bancárias. Portanto, o dataset não deve ser interpretado como calendário universal de expediente bancário, liquidação de todo produto ou pregão B3. A quarta-feira de cinzas e o último dia do ano têm tratamento operacional específico e não foram adicionados como feriados nacionais nessa lista.
+
+Fonte oficial do dataset: https://www.anbima.com.br/feriados/fer_nacionais/2026.asp  
+Data de consulta registrada: 2026-12-06.
+
+A função adaptadora ainda não está conectada ao motor de rentabilidade. Essa integração depende da confirmação da convenção específica do CDB prefixado.

@@ -35,3 +35,7 @@ test('ANBIMA-005: data civil inválida é rejeitada', () => {
 test('ANBIMA-006: calendário mantém identificador da fonte/dataset', () => {
   assert.equal(calendar.id, 'ANBIMA_NATIONAL_HOLIDAYS_BR_2026');
 });
+
+test('ANBIMA-007: data excluída do escopo da fonte não é presumida como dia útil', () => {
+  assert.throws(() => calendar.isBusinessDay('2026-12-31'), RangeError);
+});

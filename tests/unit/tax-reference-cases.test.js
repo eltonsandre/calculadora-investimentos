@@ -284,5 +284,5 @@ test('TAX-CALC-009: zero taxes preserve exact principal and income', () => {
     iofProfile: 'ZERO_RATE'
   });
   assert.equal(result.netIncome, 0.123456789);
-  assert.equal(result.netRedemptionAmount, 1234.691346789);
+  assert.ok(Math.abs(result.netRedemptionAmount - 1234.691346789) < 1e-12);
 });

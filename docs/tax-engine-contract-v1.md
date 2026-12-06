@@ -523,3 +523,42 @@ Esta integração é uma primeira prova do fluxo de domínio/application, não u
 Durante a revisão estática dos imports do novo teste de integração, foi corrigido o caminho relativo para `tests/fixtures/financial-calendar.js` no commit `15da50958b62cebb13af1af3f9669d1268137c04`.
 
 A execução remota correspondente ainda não foi localizada/confirmada. Não declarar os novos testes como aprovados até que o workflow execute e conclua com sucesso.
+
+
+## 26. Consolidação inicial de múltiplos lotes de CDB prefixado
+
+Foi implementado `js/application/use-cases/simulate-cdb-fixed-rate-portfolio-redemption.js` para simular o resgate integral de uma carteira composta por múltiplos lotes independentes de CDB prefixado.
+
+Contrato da entrada:
+- `lots` é uma lista não vazia;
+- cada lote informa `id`, `productId`, `appliedAt`, `principal` e sua própria `annualRate`;
+- todos os lotes são avaliados na mesma `valuationDate`;
+- calendário e conjunto versionado de regras tributárias são injetados;
+- identificadores de lote devem ser únicos;
+- somente lotes CDB são aceitos.
+
+Processamento:
+1. Cada lote é enviado individualmente ao caso de uso de resgate integral de CDB já existente.
+2. A rentabilidade usa a taxa anual e os dias úteis próprios do lote.
+3. O prazo tributário, IOF e IR são calculados separadamente para cada lote.
+4. A consolidação soma principal, saldo bruto, rendimento bruto, IOF, IR, rendimento líquido e valor líquido dos resultados individuais.
+
+Testes adicionados em `tests/integration/taxation/cdb-fixed-rate-portfolio-redemption.test.js` cobrem:
+- independência de datas, taxas, dias úteis e prazos tributários;
+- consolidação das grandezas financeiras;
+- calendário injetado aplicado a todos os lotes;
+- rejeição de lista vazia, IDs duplicados e produto fora do escopo;
+- imutabilidade da estrutura consolidada.
+
+### Validação automatizada
+
+No commit `f2948fc906c14fbef35fd23605dc728cecabfa8b`, o GitHub Actions executou a suíte completa:
+- 114 testes executados;
+- 114 aprovados;
+- 0 falhas.
+
+Execução: https://github.com/eltonsandre/calculadora-investimentos/actions/runs/47614959338
+
+A primeira execução da nova suíte identificou duas expectativas incorretas de dias úteis nos testes (261/260); a contagem real do calendário sintético era 265/264. As expectativas foram corrigidas e a execução integral subsequente passou.
+
+**Limites desta entrega:** continua restrita a resgate integral de lotes CDB prefixados. Não implementa seleção de lotes, resgate parcial, FIFO, custos, outros produtos ou UI. As regras tributárias e o calendário usados nos testes são fixtures sintéticas, não dados de produção nem validação fiscal oficial.

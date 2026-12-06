@@ -71,13 +71,17 @@ A regra geral aprovada para o motor é manter precisão interna e não arredonda
 
 ### 5.2 Reprodução de convenção registrada específica
 
-O Manual do Produto CDB da B3 (versão 1.3, julho/2017) documenta uma convenção de registro com:
+O Manual do Produto CDB da B3 (versão 1.3, julho/2017), item 13.4, documenta esta sequência para o CDB pós-fixado registrado:
 - taxa DI anual informada com duas casas;
-- fator diário calculado por (1 + taxaDI/100)^(1/252) - 1;
-- fator diário arredondado a oito casas;
-- produto dos fatores, com truncamento intermediário a 16 casas;
-- fator acumulado arredondado a oito casas;
-- valor atualizado com truncamento monetário a duas casas.
+- expoente 1/252 considerado com 9 casas decimais sem arredondamento;
+- base (1 + taxaDI/100) considerada com 6 casas decimais sem arredondamento;
+- taxa DI diária (a expressão elevada a 1/252 menos 1) arredondada a 8 casas;
+- aplicação do percentual contratado sobre essa taxa DI diária;
+- resultado acumulado truncado a 16 casas após cada aplicação do fator diário;
+- fator acumulado final arredondado a 8 casas;
+- valor atualizado truncado a duas casas na etapa monetária indicada pelo manual.
+
+A metodologia pública de DI acumulado da B3 descreve a mesma distinção essencial: TDI_k é arredondada a 8 casas; o fator aplicado (1 + TDI_k × p/100) é considerado com 16 casas sem arredondamento; o produtório intermediário é truncado a 16 casas após cada fator; e o fator final é arredondado a 8 casas.
 
 Essas regras pertencem à convenção descrita naquele manual/sistema de registro. Não devem ser impostas a todo CDB do mercado sem confirmação de que o contrato/produto segue essa metodologia. O motor deverá permitir selecionar um perfil de precisão, por exemplo:
 - FULL_PRECISION: simulação genérica sem arredondamento intermediário;
@@ -168,3 +172,16 @@ Para a aplicação estática, a recomendação é não fazer a UI depender diret
 - Definir como representar fatores DI que cubram intervalos especiais de mais de um overnight, sem duplicar ou omitir períodos.
 - Criar fixtures oficiais de referência e validar a fórmula com casos calculados independentemente antes de implementar o acumulador.
 
+
+
+## 12. Esclarecimento de precisão confirmado nas fontes
+
+A leitura conjunta da metodologia pública de DI acumulado e do item 13.4 do Manual do Produto CDB v1.3 esclarece a ordem das operações. Não se deve arredondar o fator aplicado `1 + TDI × percentual/100` para 8 casas. O que recebe arredondamento a 8 casas é a taxa DI expressa ao dia (`TDI`). Em seguida, o fator aplicado é considerado com precisão de 16 casas, o acumulado é truncado a 16 casas após cada multiplicação, e o fator final é arredondado a 8 casas.
+
+A expressão "fator diário" em resumos anteriores podia sugerir incorretamente que o fator aplicado ao acumulado era arredondado a 8 casas. Esta seção prevalece e corrige essa ambiguidade.
+
+Fontes:
+- B3 — Metodologia de Cálculo Acumulado de DI: https://b3.com.br/main.jsp?lumA=1&lumII=2C9FBE63638CFE2501638D373B435E37&lumPageId=2C9FBE63638CFE2501638D3464C8577B
+- B3 — Manual do Produto CDB v1.3, itens 13.4.2 e 13.4.3: https://www.b3.com.br/data/files/E9/24/20/40/0D331610D1820216790D8AA8/Manual-do-Produto-Certificado-de-Deposito-Bancario-CDB.pdf
+
+A regra exata de arredondamento em empate (por exemplo, valor exatamente no meio entre duas casas possíveis) não é especificada explicitamente nesses trechos e permanece pendente caso seja necessária reprodução bit a bit.

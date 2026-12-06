@@ -52,9 +52,10 @@ Aplicável somente quando as condições do CDB corresponderem ao Manual do Prod
 1. DI anual com duas casas decimais.
 2. Expoente `1/252` considerado com 9 casas decimais sem arredondamento.
 3. Base `1 + DI/100` considerada com 6 casas decimais sem arredondamento.
-4. Fator diário arredondado a 8 casas decimais.
-5. Fator de cada dia aplicado ao acumulado; o acumulado intermediário é truncado a 16 casas decimais.
-6. Fator acumulado final arredondado a 8 casas decimais.
+4. Taxa DI diária `(1 + DI/100)^(1/252) - 1` arredondada a 8 casas decimais.
+5. Fator aplicado `1 + (taxa DI diária × percentual CDI/100)` considerado com 16 casas decimais sem arredondamento.
+6. Após cada multiplicação, acumulado intermediário truncado a 16 casas decimais.
+7. Fator acumulado final arredondado a 8 casas decimais.
 
 A convenção de arredondamento de empates exatamente na metade não está suficientemente especificada nos trechos consultados. Não inventar uma regra: registrar como ponto a confirmar antes de declarar reprodução bit a bit do sistema B3.
 
@@ -202,14 +203,7 @@ A estrutura exata do conteúdo deve ser confirmada com arquivos oficiais reais a
 
 Na consulta realizada para esta etapa, a página pública de dados via FTP confirmou o exemplo `000002320 = 23,20%` e o padrão de nome `YYYYMMDD.txt`, mas os links de acesso direto à amostra não expuseram o conteúdo do arquivo no navegador utilizado. Portanto, **nenhum arquivo diário original foi capturado** e nenhuma fixture oficial foi criada.
 
-A B3 também publica uma metodologia de cálculo acumulado DI que descreve:
-- Taxa DI Over anual com duas casas decimais;
-- taxa DI expressa ao dia com oito casas decimais;
-- fator resultante da expressão considerado com 16 casas sem arredondamento;
-- truncamento do produtório intermediário a 16 casas após cada fator;
-- fator acumulado final com oito casas e arredondamento.
-
-Essa metodologia pública de acumulado deve ser distinguida da descrição de precisão do Manual do Produto CDB B3 v1.3. Antes de implementar o perfil `B3_CDB_REGISTERED_V1_3`, será necessário reconciliar as fórmulas e a ordem exata das operações dos dois documentos, sem assumir que são intercambiáveis. A regra de arredondamento de empate continua pendente.
+A metodologia pública de DI acumulado e o item 13.4 do Manual do Produto CDB B3 v1.3 são consistentes na sequência essencial: taxa DI diária arredondada a 8 casas; fator aplicado considerado com 16 casas sem arredondamento; acumulado intermediário truncado a 16 casas após cada fator; fator acumulado final arredondado a 8 casas. A distinção é importante: não arredondar o fator aplicado para 8 casas. A regra de arredondamento de empate continua pendente.
 
 Fontes consultadas:
 - B3 — Dados via FTP: https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/dados-via-ftp.htm
@@ -224,3 +218,14 @@ Os testes adicionados nesta etapa validam:
 - conversão do exemplo textual publicado pela B3.
 
 Eles **não testam ainda o acumulador de produção**, que não foi implementado. Também não validam parser de arquivo histórico real, lacunas de série, duplicidade/ordenação no motor ou o perfil de precisão B3. Esses testes dependem do contrato de dados oficial e da implementação futura.
+
+
+## 13. Precisão esclarecida após conferência direta
+
+A conferência direta do texto do Manual do Produto CDB v1.3, itens 13.4.2 e 13.4.3, confirma:
+- `TDI` diária arredondada a 8 casas;
+- `1 + TDI × percentual/100` considerado com 16 casas sem arredondamento;
+- acumulado truncado a 16 casas após cada fator;
+- resultado final arredondado a 8 casas.
+
+Assim, o teste CDI-B3-001 deve verificar o arredondamento da taxa DI diária, e não arredondar o fator aplicado ao acumulado para 8 casas. A regra de empate não está expressa nos trechos consultados.

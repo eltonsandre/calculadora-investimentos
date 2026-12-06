@@ -1,0 +1,97 @@
+{
+  "fixtureType": "synthetic-rule-fixture",
+  "ruleSetId": "BR_FIXED_INCOME_PF_TEST_2026",
+  "taxpayerProfile": "INDIVIDUAL_RESIDENT_BR",
+  "referenceDate": "2026-12-06",
+  "currency": "BRL",
+  "incomeTax": {
+    "source": "Lei 11.033/2004, art. 1º",
+    "rates": [
+      {
+        "minDays": 0,
+        "maxDays": 180,
+        "rate": 0.225
+      },
+      {
+        "minDays": 181,
+        "maxDays": 360,
+        "rate": 0.2
+      },
+      {
+        "minDays": 361,
+        "maxDays": 720,
+        "rate": 0.175
+      },
+      {
+        "minDays": 721,
+        "maxDays": null,
+        "rate": 0.15
+      }
+    ]
+  },
+  "financialOperationsIof": {
+    "source": "Decreto 6.306/2007, art. 32 e Anexo",
+    "ratesByElapsedDay": [
+      0,
+      0.96,
+      0.93,
+      0.9,
+      0.86,
+      0.83,
+      0.8,
+      0.76,
+      0.73,
+      0.7,
+      0.66,
+      0.63,
+      0.6,
+      0.56,
+      0.53,
+      0.5,
+      0.46,
+      0.43,
+      0.4,
+      0.36,
+      0.33,
+      0.3,
+      0.26,
+      0.23,
+      0.2,
+      0.16,
+      0.13,
+      0.1,
+      0.06,
+      0.03,
+      0
+    ]
+  },
+  "productTaxProfiles": {
+    "CDB": {
+      "incomeTax": "REGRESSIVE_FIXED_INCOME",
+      "iof": "REGRESSIVE_FIXED_INCOME"
+    },
+    "TESOURO_DIRETO": {
+      "incomeTax": "REGRESSIVE_FIXED_INCOME",
+      "iof": "REGRESSIVE_FIXED_INCOME"
+    },
+    "LCI": {
+      "incomeTax": "EXEMPT_INDIVIDUAL_RESIDENT_BR",
+      "iof": "CONTRACT_AND_LEGAL_CLASSIFICATION_REQUIRED"
+    },
+    "LCA": {
+      "incomeTax": "EXEMPT_INDIVIDUAL_RESIDENT_BR",
+      "iof": "ZERO_RATE_ART_32_PARAGRAPH_2_ITEM_V"
+    },
+    "POUPANCA": {
+      "incomeTax": "EXEMPT_INDIVIDUAL_RESIDENT_BR",
+      "iof": "NOT_APPLICABLE_TO_STANDARD_SAVINGS_DEPOSIT"
+    }
+  },
+  "notes": [
+    "All values in this fixture are test parameters, not a production legal ruleset.",
+    "The fixture's tax rates reproduce statutory tables for deterministic tests.",
+    "LCI IOF is intentionally unresolved and must not default to zero or the generic table without product/legal classification.",
+    "LCA IOF zero rate is based on Decreto 6.306/2007, art. 32, §2º, V.",
+    "Product treatment must be versioned and revalidated against the applicable instrument and law."
+  ]
+}

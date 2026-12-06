@@ -12,11 +12,16 @@ export function createCalendarFromDataset(dataset) {
 
   const weekendDays = new Set(dataset.weekendDays);
   const holidays = new Set(dataset.holidays.map(({ date }) => date));
+  const unclassifiedDates = new Set(dataset.unclassifiedDates ?? []);
 
   return Object.freeze({
     id: dataset.id,
     isBusinessDay(isoDate) {
       validateIsoDate(isoDate);
+
+      if (unclassifiedDates.has(isoDate)) {
+        throw new RangeError('Date has no business-day classification in source: ' + isoDate);
+      }
 
       const year = Number(isoDate.slice(0, 4));
       if (year !== dataset.year) {
@@ -40,7 +45,8 @@ function validateDataset(dataset) {
     typeof dataset.id !== 'string' ||
     !Number.isInteger(dataset.year) ||
     !Array.isArray(dataset.weekendDays) ||
-    !Array.isArray(dataset.holidays)
+    !Array.isArray(dataset.holidays) ||
+    (dataset.unclassifiedDates !== undefined && !Array.isArray(dataset.unclassifiedDates))
   ) {
     throw new TypeError('Invalid calendar dataset');
   }
@@ -51,6 +57,13 @@ function validateDataset(dataset) {
     )
   ) {
     throw new TypeError('weekendDays must contain weekday integers from 0 to 6');
+  }
+
+  for (const date of dataset.unclassifiedDates ?? []) {
+    validateIsoDate(date);
+    if (Number(date.slice(0, 4)) !== dataset.year) {
+      throw new RangeError('Unclassified date is outside dataset year');
+    }
   }
 
   for (const holiday of dataset.holidays) {

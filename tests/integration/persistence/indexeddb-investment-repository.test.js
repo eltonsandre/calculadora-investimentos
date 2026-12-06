@@ -94,3 +94,34 @@ test('INFRA-INDEXEDDB-004: rejects duplicate portfolio creation atomically', asy
   assert.equal(await repository.getPortfolioLots('same').then(lots => lots.length), 0);
   await repository.close();
 });
+
+test('INFRA-INDEXEDDB-005: rejects a redemption for a portfolio that does not exist', async () => {
+  const repository = createRepository();
+  await assert.rejects(
+    repository.commitRedemption({
+      portfolioId: 'missing-portfolio',
+      events: [{ eventId: 'event-x', lotId: 'lot-x', eventDate: '2026-01-09' }],
+      updatedLots: [{ id: 'lot-x', principal: 500 }]
+    }),
+    error => error.code === 'PORTFOLIO_NOT_FOUND'
+  );
+  await repository.close();
+});
+
+test('INFRA-INDEXEDDB-006: rejects events whose lots are absent from the update set', async () => {
+  const repository = createRepository();
+  await repository.createPortfolio({
+    portfolio: { id: 'portfolio-event-lot' },
+    lots: [{ id: 'lot-a', principal: 1000 }]
+  });
+  await assert.rejects(
+    repository.commitRedemption({
+      portfolioId: 'portfolio-event-lot',
+      events: [{ eventId: 'event-x', lotId: 'lot-b', eventDate: '2026-01-09' }],
+      updatedLots: [{ id: 'lot-a', principal: 900 }]
+    }),
+    error => error.code === 'EVENT_LOT_NOT_UPDATED'
+  );
+  assert.equal((await repository.getPortfolioLots('portfolio-event-lot'))[0].principal, 1000);
+  await repository.close();
+});

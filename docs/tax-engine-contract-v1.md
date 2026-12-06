@@ -516,3 +516,10 @@ Testes de integração em `tests/integration/taxation/cdb-fixed-rate-redemption.
 - a execução de GitHub Actions para os commits desta integração ainda precisa ser confirmada.
 
 Esta integração é uma primeira prova do fluxo de domínio/application, não um simulador financeiro de produção completo.
+
+
+### Ajuste de fixture de calendário
+
+Durante a revisão estática dos imports do novo teste de integração, foi corrigido o caminho relativo para `tests/fixtures/financial-calendar.js` no commit `15da50958b62cebb13af1af3f9669d1268137c04`.
+
+A execução remota correspondente ainda não foi localizada/confirmada. Não declarar os novos testes como aprovados até que o workflow execute e conclua com sucesso.

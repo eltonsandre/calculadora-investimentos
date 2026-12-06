@@ -20,8 +20,9 @@ function iofRate(days) {
   });
 }
 
-function calculateReferenceTax({ grossIncome, elapsedDays, incomeTaxProfile, iofProfile }) {
+function calculateReferenceTax({ principalRedeemed = 0, grossIncome, elapsedDays, incomeTaxProfile, iofProfile }) {
   return calculateEventTax({
+    principalRedeemed,
     grossIncomeRedeemed: grossIncome,
     elapsedDays,
     incomeTaxProfile,
@@ -239,4 +240,49 @@ test('TAX-INPUT-001: unknown LCI IOF classification fails closed', () => {
     incomeTaxProfile: 'EXEMPT',
     iofProfile: 'CONTRACT_AND_LEGAL_CLASSIFICATION_REQUIRED'
   }), /requires explicit classification/);
+});
+
+
+test('TAX-CALC-008: net redemption amount includes redeemed principal', () => {
+  const result = calculateReferenceTax({
+    principalRedeemed: 1000,
+    grossIncome: 100,
+    elapsedDays: 30,
+    incomeTaxProfile: 'REGRESSIVE_FIXED_INCOME',
+    iofProfile: 'REGRESSIVE_FIXED_INCOME'
+  });
+  assert.equal(result.netIncome, 77.5);
+  assert.equal(result.netRedemptionAmount, 1077.5);
+});
+
+test('TAX-INPUT-002: negative redeemed principal is rejected', () => {
+  assert.throws(() => calculateReferenceTax({
+    principalRedeemed: -0.01,
+    grossIncome: 100,
+    elapsedDays: 30,
+    incomeTaxProfile: 'REGRESSIVE_FIXED_INCOME',
+    iofProfile: 'REGRESSIVE_FIXED_INCOME'
+  }), RangeError);
+});
+
+test('TAX-INPUT-003: non-finite redeemed principal is rejected', () => {
+  assert.throws(() => calculateReferenceTax({
+    principalRedeemed: Number.NaN,
+    grossIncome: 100,
+    elapsedDays: 30,
+    incomeTaxProfile: 'REGRESSIVE_FIXED_INCOME',
+    iofProfile: 'REGRESSIVE_FIXED_INCOME'
+  }), RangeError);
+});
+
+test('TAX-CALC-009: zero taxes preserve exact principal and income', () => {
+  const result = calculateReferenceTax({
+    principalRedeemed: 1234.56789,
+    grossIncome: 0.123456789,
+    elapsedDays: 1,
+    incomeTaxProfile: 'EXEMPT',
+    iofProfile: 'ZERO_RATE'
+  });
+  assert.equal(result.netIncome, 0.123456789);
+  assert.equal(result.netRedemptionAmount, 1234.691346789);
 });

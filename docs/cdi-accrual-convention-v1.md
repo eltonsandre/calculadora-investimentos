@@ -1,7 +1,7 @@
 # Convenção de acumulação do CDI — v1
 
 **Projeto:** InvestLab  
-**Status:** proposta técnica para aprovação; ainda não implementada no motor.  
+**Status:** convenção matemática aprovada; regra de datas esclarecida com base na documentação B3; implementação ainda não iniciada.  
 **Escopo:** CDB pós-fixado remunerado por percentual da Taxa DI (CDI).
 
 ## 1. Decisão central
@@ -136,9 +136,35 @@ O conjunto de dados deverá identificar:
 - **Precisão:** perfil genérico sem arredondamento intermediário; perfil de reprodução B3 separado e selecionável apenas quando a metodologia contratual for aplicável.
 - **Escopo:** esta especificação é para CDI pós-fixado; não altera a convenção do CDB prefixado.
 
-## 9. Pendências antes da implementação
+## 9. Regra de datas esclarecida
 
-- Confirmar a convenção de datas entre a data de aplicação do lote e a primeira observação DI aplicável, especialmente em aplicação realizada em dia não útil.
-- Identificar o endpoint/formato oficial disponível para obter série histórica completa da Taxa DI, com datas de referência e metadados.
-- Verificar se há versão mais recente do Manual do Produto CDB ou norma específica aplicável ao produto que será reproduzido.
+O Manual do Produto CDB da B3 (versão 1.3, julho/2017) estabelece que, no CDB pós-fixado registrado descrito pelo manual, a apropriação ocorre em dias úteis a partir da data de emissão até a data de apuração. O Anexo I determina que a data de emissão deve necessariamente ser um dia útil. Isso permite fixar a seguinte regra para o perfil compatível com esse contrato:
+
+- `appliedAt` no motor CDI representa a **data efetiva de emissão/aplicação**, e não a data em que o usuário enviou uma ordem ou iniciou uma solicitação no aplicativo.
+- Para o perfil de CDB registrado conforme esse manual, `appliedAt` deve ser dia útil. Se a ordem foi enviada em sábado, domingo ou feriado, deve-se obter a data efetiva de emissão/liquidação do comprovante ou das condições do produto.
+- O InvestLab **não deslocará automaticamente** uma aplicação feita em dia não útil para o próximo dia útil. Sem a data efetiva, deve solicitar a informação ou sinalizar que não é possível calcular com segurança.
+- Para uma data efetiva de emissão `D` e uma data de avaliação `V`, a seleção das observações DI segue o intervalo de referência `[D, V)`: a observação de D é incluída; a observação com referência exatamente em V não é incluída.
+- A observação DI de uma data útil representa o fator diário aplicado no período overnight correspondente. Em finais de semana e feriados prolongados, a metodologia da B3 pode considerar operações com mais de um overnight na apuração da taxa; o motor consome a taxa DI final publicada para a data, sem inventar observações em datas sem publicação.
+- Se a data de avaliação for igual à data efetiva de aplicação, o produtório é vazio e o fator acumulado é 1.
+
+Essa regra é específica para o perfil de CDB cuja convenção corresponda ao manual citado. Produtos de varejo podem ter data de ordem, liquidação e início de remuneração diferentes; a aplicação deverá guardar esses conceitos separadamente quando as condições do produto assim determinarem.
+
+Fonte: Manual do Produto CDB B3, itens 13.1.1, 13.4 e Anexo I, alínea “f” — https://www.b3.com.br/data/files/E9/24/20/40/0D331610D1820216790D8AA8/Manual-do-Produto-Certificado-de-Deposito-Bancario-CDB.pdf
+
+## 10. Fonte histórica e formato disponível
+
+A página oficial da B3 para a série histórica do DI encaminha para a área de dados via FTP. A documentação pública informa que os arquivos diários seguem o padrão `YYYYMMDD.txt`, em que a data no nome corresponde à data da taxa. O conteúdo usa um inteiro sem separador decimal: por exemplo, `000002320` representa `23,20%`.
+
+Fontes:
+- Série histórica do DI: https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/serie-historica-do-di.htm
+- Dados via FTP e descrição do formato: https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/dados-via-ftp.htm
+
+Para a aplicação estática, a recomendação é não fazer a UI depender diretamente do FTP. A infraestrutura deverá importar os arquivos diários para fixtures/datasets locais versionados, preservando o arquivo de origem, a data de referência, o valor convertido, a URL/protocolo de origem e a data de captura. A atualização automática ou um serviço intermediário poderá ser avaliado em etapa futura; não faz parte do motor puro.
+
+## 11. Pendências antes da implementação
+
+- Definir e validar a estratégia operacional para importar a série histórica do FTP B3 e preservar os arquivos originais.
+- Verificar se há versão mais recente do Manual do Produto CDB ou norma específica aplicável ao produto que será reproduzido; a versão 1.3 é de julho/2017 e deve ser tratada como referência documental, não como garantia de que todos os produtos atuais a seguem.
 - Definir como representar fatores DI que cubram intervalos especiais de mais de um overnight, sem duplicar ou omitir períodos.
+- Criar fixtures oficiais de referência e validar a fórmula com casos calculados independentemente antes de implementar o acumulador.
+

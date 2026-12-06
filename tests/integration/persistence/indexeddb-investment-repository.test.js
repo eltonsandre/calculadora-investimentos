@@ -125,3 +125,19 @@ test('INFRA-INDEXEDDB-006: rejects events whose lots are absent from the update 
   assert.equal((await repository.getPortfolioLots('portfolio-event-lot'))[0].principal, 1000);
   await repository.close();
 });
+
+test('INFRA-INDEXEDDB-007: lists persisted portfolios', async () => {
+  const repository = createRepository();
+  await repository.createPortfolio({
+    portfolio: { id: 'portfolio-b', name: 'Carteira B', createdAt: '2026-01-02T00:00:00.000Z' },
+    lots: []
+  });
+  await repository.createPortfolio({
+    portfolio: { id: 'portfolio-a', name: 'Carteira A', createdAt: '2026-01-01T00:00:00.000Z' },
+    lots: []
+  });
+
+  const portfolios = await repository.listPortfolios();
+  assert.deepEqual(portfolios.map(portfolio => portfolio.id), ['portfolio-a', 'portfolio-b']);
+  await repository.close();
+});

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="Organize sua carteira de investimentos no InvestLab.">
+  <title>Minha carteira · InvestLab</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/portfolio.css">
+  <script type="module" src="./js/portfolio-app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">∑</span><span>Invest<span class="accent">Lab</span></span></a>
+    <nav class="top-nav"><a href="./">Simulador</a><span class="nav-current">Carteira</span></nav>
+  </header>
+  <main class="portfolio-shell">
+    <section class="portfolio-intro">
+      <div><p class="eyebrow">INVESTLAB / ÁREA DO INVESTIDOR</p><h1>Sua carteira,<br><span class="accent">sob controle.</span></h1><p class="hero-copy">Organize suas aplicações de renda fixa e acompanhe suas movimentações em um só lugar.</p></div>
+      <div class="storage-note"><span class="pulse"></span>Dados salvos neste navegador</div>
+    </section>
+    <section class="portfolio-layout">
+      <section class="panel portfolio-panel">
+        <div class="panel-heading"><div><p class="eyebrow">01 / CARTEIRAS</p><h2>Minhas carteiras</h2></div><span class="step">01</span></div>
+        <div id="portfolio-list" class="portfolio-list" aria-live="polite"><p class="muted">Carregando carteiras…</p></div>
+      </section>
+      <section class="panel create-panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / COMEÇAR</p><h2>Criar carteira</h2></div><span class="step">+</span></div>
+        <form id="create-portfolio-form">
+          <label for="portfolio-name">Nome da carteira</label>
+          <input id="portfolio-name" name="name" maxlength="60" placeholder="Ex.: Minha carteira principal" required>
+          <p class="muted small">Você poderá organizar suas aplicações nesta carteira. Os dados permanecem neste navegador.</p>
+          <button class="primary" type="submit">Criar carteira <span>↗</span></button>
+        </form>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+    <section id="portfolio-detail" class="panel portfolio-detail" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">CARTEIRA SELECIONADA</p><h2 id="selected-name">—</h2></div><button id="close-portfolio" class="secondary-button" type="button">Fechar</button></div>
+      <div class="empty-state"><span class="empty-icon">＋</span><h3>Pronta para receber sua primeira aplicação</h3><p>O cadastro de CDB prefixado será a próxima entrega desta etapa.</p></div>
+    </section>
+    <footer>InvestLab · Controle local de investimentos <span>Sem sincronização ou backup automático</span></footer>
+  </main>
+</body>
+</html>

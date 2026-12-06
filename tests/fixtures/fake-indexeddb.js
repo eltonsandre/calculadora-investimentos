@@ -141,7 +141,7 @@ class FakeObjectStore {
 
   add(value) {
     return this.transaction.schedule(() => {
-      const key = readKey(value, this.definition.keyPath);
+      const key = encodeKey(readKey(value, this.definition.keyPath));
       if (this.definition.records.has(key)) {
         const error = new Error('Key already exists');
         error.name = 'ConstraintError';

@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import { parseOfficialInssTable } from '../../scripts/update-inss-ceiling.js';
 import { createInssCeilingLoader } from '../../js/inss-data.js';
 
-const officialPage = \`
-  <html><body>
-    <p>Publicado em 10/03/2023 10h44 Atualizado em 13/01/2026 13h50</p>
-    <h2>TABELAS VÁLIDAS A PARTIR DA COMPETÊNCIA JANEIRO DE 2026</h2>
-    <p>Até R$ 1.621,00 | 7,5%</p>
-    <p>De R$ 1.621,01 a R$ 2.902,84 | 9%</p>
-    <p>De R$ 2.902,85 até R$ 4.354,27 | 12%</p>
-    <p>De R$ 4.354,28 até R$ 8.475,55 | 14%</p>
-    <p>R$ 1.621,00 até R$ 8.475,55 | 20%</p>
-    <p>Outras informações:</p>
-  </body></html>
-\`;
+const officialPage = [
+  '<html><body>',
+  '<p>Publicado em 10/03/2023 10h44 Atualizado em 13/01/2026 13h50</p>',
+  '<h2>TABELAS VÁLIDAS A PARTIR DA COMPETÊNCIA JANEIRO DE 2026</h2>',
+  '<p>Até R$ 1.621,00 | 7,5%</p>',
+  '<p>De R$ 1.621,01 a R$ 2.902,84 | 9%</p>',
+  '<p>De R$ 2.902,85 até R$ 4.354,27 | 12%</p>',
+  '<p>De R$ 4.354,28 até R$ 8.475,55 | 14%</p>',
+  '<p>R$ 1.621,00 até R$ 8.475,55 | 20%</p>',
+  '<p>Outras informações:</p>',
+  '</body></html>'
+].join(' ');
 
 const currentData = {
   value: 8475.55,

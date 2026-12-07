@@ -4,3 +4,7 @@
 /* Stepper controls remain visible and touch-friendly on mobile. */
 .stepper-button{min-width:44px;min-height:44px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 @media(max-width:520px){.stepper{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}.stepper-button{width:48px;height:48px;min-width:48px;min-height:48px;font-size:24px}.stepper input{min-width:0;padding:12px 6px;font-size:16px}}
+
+/* Internal views keep the simulator compact while separating the comparison. */
+.view-tabs{display:flex;gap:8px;padding:5px;background:#0d1827;border:1px solid var(--line);border-radius:12px;width:fit-content;max-width:100%}.view-tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 18px;border-radius:8px;font:600 12px 'DM Sans';cursor:pointer;min-height:40px}.view-tab:hover{color:var(--text);background:#ffffff08}.view-tab.is-active{background:#1b3540;border-color:#315b57;color:var(--green)}.view-tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}.tab-view[hidden]{display:none}.ranking{display:inline-grid;place-items:center;min-width:25px;height:25px;margin-right:6px;border-radius:7px;background:#1b3540;color:var(--green);font-weight:700}.comparison tbody tr:first-child td{background:#7ce0b20a}.comparison tbody tr:first-child td:first-child{color:var(--green)}
+@media(max-width:520px){.view-tabs{width:100%}.view-tab{flex:1;padding:10px 8px}}

@@ -8,3 +8,38 @@
 /* Internal views keep the simulator compact while separating the comparison. */
 .view-tabs{display:flex;gap:8px;padding:5px;background:#0d1827;border:1px solid var(--line);border-radius:12px;width:fit-content;max-width:100%}.view-tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 18px;border-radius:8px;font:600 12px 'DM Sans';cursor:pointer;min-height:40px}.view-tab:hover{color:var(--text);background:#ffffff08}.view-tab.is-active{background:#1b3540;border-color:#315b57;color:var(--green)}.view-tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}.tab-view[hidden]{display:none}.ranking{display:inline-grid;place-items:center;min-width:25px;height:25px;margin-right:6px;border-radius:7px;background:#1b3540;color:var(--green);font-weight:700}.comparison tbody tr:first-child td{background:#7ce0b20a}.comparison tbody tr:first-child td:first-child{color:var(--green)}
 @media(max-width:520px){.view-tabs{width:100%}.view-tab{flex:1;padding:10px 8px}}
+
+/* Mobile layout hardening: keep the brand, hero copy and controls inside viewport. */
+html,body{width:100%;min-width:0;overflow-x:hidden}
+.shell{width:100%;min-width:0}
+.hero,.layout,.results,.panel,.inputs,.hero>div{min-width:0}
+.hero h1,.hero-copy{max-width:100%;overflow-wrap:anywhere}
+.hero-copy{width:100%;text-wrap:pretty}
+@media(max-width:600px){
+ .topbar{height:auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px 14px}
+ .brand{width:100%;min-width:0}
+ .main-nav{width:100%;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}
+ .main-nav a{white-space:normal;min-width:0;padding:8px 9px;font-size:11px}
+ .shell{padding:28px 14px 20px}
+ .hero{width:100%;gap:16px;margin-bottom:24px;align-items:stretch}
+ .hero>div:first-child{width:100%;min-width:0}
+ .hero h1{font-size:clamp(34px,10vw,46px);line-height:1.08;letter-spacing:-.035em}
+ .hero-copy{font-size:14px;line-height:1.65;margin-top:12px}
+ .hero-stat{align-self:flex-start;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .layout{grid-template-columns:minmax(0,1fr);width:100%;gap:14px}
+ .inputs,.results{width:100%;max-width:100%}
+ .panel{padding:16px}
+ .field-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+ .field-grid label{min-width:0;overflow-wrap:anywhere}
+ input,select{max-width:100%;min-width:0}
+ .chart-wrap{height:230px;min-width:0}
+ .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ footer{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .shell{padding-left:11px;padding-right:11px}
+ .hero h1{font-size:34px}
+ .field-grid{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:14px}
+ .main-nav a{font-size:10px;padding:7px}
+}

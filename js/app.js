@@ -13,7 +13,24 @@ function bindCurrencyStepper(id){
 bindCurrencyStepper('initial');
 bindCurrencyStepper('contribution');
 
-function bindViewTabs(){const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')}];tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>{tabs.forEach((item,i)=>{const active=i===index;item.button.classList.toggle('is-active',active);item.button.setAttribute('aria-selected',String(active));item.view.hidden=!active})}))}
+function bindViewTabs(){const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')},{button:$('tab-goal'),view:$('goal-view')}];tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>{tabs.forEach((item,i)=>{const active=i===index;item.button.classList.toggle('is-active',active);item.button.setAttribute('aria-selected',String(active));item.view.hidden=!active})}))}
+
+function calculateGoal(){
+ const age=Number($('goal-current-age').value),targetAge=Number($('goal-target-age').value),goal=Math.max(0,Number($('goal-target').value)||0),initial=Math.max(0,Number($('goal-initial').value)||0),cdi=Math.max(0,Number($('goal-cdi').value)||0)/100,pct=Math.max(1,Number($('goal-cdi-percent').value)||100)/100,inflation=Number($('goal-inflation').value||0)/100;
+ const years=targetAge-age,months=years*12,box=$('goal-results');
+ if(!Number.isFinite(age)||!Number.isFinite(targetAge)||age<18||targetAge<=age||targetAge>110||goal<=0||months<=0){box.innerHTML='<p class="goal-error">Confira as idades e informe uma meta maior que zero. A idade desejada precisa ser maior que a atual.</p>';return}
+ if(inflation<=-1||inflation>1||cdi>1){box.innerHTML='<p class="goal-error">Confira as taxas informadas.</p>';return}
+ const annualRate=Math.pow(1+cdi,pct)-1,monthlyRate=Math.pow(1+annualRate,1/12)-1,targetNominal=goal*Math.pow(1+inflation,years),tax=months>24?.15:months>12?.175:months>6?.20:.225;
+ const netAt=contribution=>{let balance=initial;for(let m=0;m<months;m++)balance=balance*(1+monthlyRate)+contribution;const invested=initial+contribution*months;return balance-Math.max(0,balance-invested)*tax};
+ let low=0,high=Math.max(1,targetNominal/months);for(let i=0;i<100;i++){const mid=(low+high)/2;if(netAt(mid)<targetNominal)low=mid;else high=mid}
+ const monthly=(low+high)/2,nominal=netAt(monthly),real=nominal/Math.pow(1+inflation,years),monthlyIncome=goal*.04/12,inss=8475.55,ratio=monthlyIncome/inss;
+ box.innerHTML='<div class="goal-highlight"><span class="muted small">Aporte mensal estimado</span><strong>'+money(monthly)+'</strong><span class="muted small">por '+months+' meses ('+years+' anos)</span></div><div class="goal-metrics"><div><span>Meta em valores de hoje</span><strong>'+money(goal)+'</strong></div><div><span>Meta nominal no futuro</span><strong>'+money(targetNominal)+'</strong></div><div><span>Patrimônio líquido projetado</span><strong>'+money(nominal)+'</strong></div><div><span>Patrimônio em dinheiro de hoje</span><strong>'+money(real)+'</strong></div><div><span>Renda mensal ilustrativa (regra de 4% a.a.)</span><strong>'+money(monthlyIncome)+'</strong></div><div><span>Equivalente ao teto do INSS de 2026</span><strong>'+ratio.toFixed(2).replace('.',',')+' ×</strong></div></div><p class="muted small">CDI considerado: '+(cdi*100).toFixed(2).replace('.',',')+'% a.a.; rentabilidade bruta equivalente: '+(annualRate*100).toFixed(2).replace('.',',')+'% a.a.; IPCA: '+(inflation*100).toFixed(2).replace('.',',')+'% a.a. A renda ilustrativa usa retirada de 4% ao ano sobre a meta real, não é uma promessa de renda.</p>';
+}
+$('calculate-goal').addEventListener('click',calculateGoal);
+['goal-current-age','goal-target-age','goal-target','goal-initial','goal-cdi','goal-cdi-percent','goal-inflation'].forEach(id=>$(id).addEventListener('input',()=>{if($('goal-results').querySelector('.goal-highlight'))calculateGoal()}));
+$('selic').addEventListener('input',()=>{$('goal-cdi').value=(Math.max(0,Number($('selic').value)||0)*.99).toFixed(2)});
+$('inflation').addEventListener('input',()=>{$('goal-inflation').value=$('inflation').value});
+
 bindViewTabs();
 $('simulation-form').addEventListener('submit',e=>{e.preventDefault();render()});
 $('cdb-increase').addEventListener('click',()=>{$('cdb').value=Math.min(300,(Number($('cdb').value)||100)+1);render()});
@@ -21,4 +38,4 @@ $('cdb-decrease').addEventListener('click',()=>{$('cdb').value=Math.max(1,(Numbe
 $('cdb').addEventListener('input',()=>{const value=Number($('cdb').value);if(value>=1&&value<=300)render()});
 $('duration').addEventListener('input',()=>{$('duration-label').textContent=$('duration').value+($('duration-unit').value==='years'?' anos':' meses')});
 $('duration-unit').addEventListener('change',()=>{$('duration').max=$('duration-unit').value==='years'?60:720;$('duration').value=Math.min(Number($('duration').value),Number($('duration').max));$('duration-label').textContent=$('duration').value+($('duration-unit').value==='years'?' anos':' meses')});render();
-(async()=>{const v=await loadIndicators();if(v.selic!==undefined)$('selic').value=v.selic.toFixed(2);if(v.inflation!==undefined)$('inflation').value=v.inflation.toFixed(2);$('data-status').textContent=Object.keys(v).length?'Indicadores consultados no Banco Central':'API indisponível · taxas editáveis';render()})().catch(()=>$('data-status').textContent='API indisponível · taxas editáveis');
+(async()=>{const v=await loadIndicators();if(v.selic!==undefined){$('selic').value=v.selic.toFixed(2);$('goal-cdi').value=(v.selic*.99).toFixed(2)}if(v.inflation!==undefined){$('inflation').value=v.inflation.toFixed(2);$('goal-inflation').value=v.inflation.toFixed(2)}$('data-status').textContent=Object.keys(v).length?'Indicadores consultados no Banco Central':'API indisponível · taxas editáveis';render()})().catch(()=>$('data-status').textContent='API indisponível · taxas editáveis');

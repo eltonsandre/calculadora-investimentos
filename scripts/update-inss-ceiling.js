@@ -6,24 +6,23 @@ export const OFFICIAL_INSS_TABLE_URL =
 
 function toPlainText(html) {
   return html
-    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')
-    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
     .replace(/&amp;/gi, '&')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+/g, ' ');
 }
 
 function parseBrazilianCurrency(value) {
-  return Number(value.replace(/\\./g, '').replace(',', '.'));
+  return Number(value.replace(/\./g, '').replace(',', '.'));
 }
 
 export function parseOfficialInssTable(html) {
   const text = toPlainText(html);
-  const sectionMarker = /TABELAS VÁLIDAS A PARTIR DA COMPETÊNCIA JANEIRO DE (20\\d{2})/i;
+  const sectionMarker = /TABELAS VÁLIDAS A PARTIR DA COMPETÊNCIA JANEIRO DE (20\d{2})/i;
   const sectionMatch = sectionMarker.exec(text);
-  const updatedMatch = text.match(/Atualizado em (\\d{2}\\/\\d{2}\\/\\d{4})/i);
+  const updatedMatch = text.match(/Atualizado em (\d{2}\/\d{2}\/\d{4})/i);
 
   if (!sectionMatch || !updatedMatch) {
     throw new Error('Não foi possível identificar o ano vigente e a data de atualização da tabela oficial do INSS.');
@@ -33,7 +32,7 @@ export function parseOfficialInssTable(html) {
   const followingText = text.slice(sectionStart);
   const sectionEnd = followingText.search(/Outras informações:/i);
   const tableText = sectionEnd >= 0 ? followingText.slice(0, sectionEnd) : followingText;
-  const amounts = [...tableText.matchAll(/R\\$\\s*([\\d.]+,\\d{2})/g)]
+  const amounts = [...tableText.matchAll(/R\$\s*([\d.]+,\d{2})/g)]
     .map(match => parseBrazilianCurrency(match[1]))
     .filter(value => Number.isFinite(value) && value >= 1000);
 
@@ -42,10 +41,6 @@ export function parseOfficialInssTable(html) {
   }
 
   const value = Math.max(...amounts);
-  if (value < 1000) {
-    throw new Error('O teto identificado é inválido; arquivo anterior será preservado.');
-  }
-
   return {
     value,
     year: Number(sectionMatch[1]),
@@ -73,7 +68,7 @@ export async function updateInssCeiling({ fetcher = fetch, filePath = new URL('.
     return { changed: false, data: previous };
   }
 
-  await writeFile(filePath, JSON.stringify(next, null, 2) + '\\n');
+  await writeFile(filePath, JSON.stringify(next, null, 2) + '\n');
   console.log('Teto do INSS atualizado:', next);
   return { changed: true, data: next };
 }

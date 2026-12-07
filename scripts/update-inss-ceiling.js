@@ -40,9 +40,8 @@ export function parseOfficialInssTable(html) {
     throw new Error('Não foi possível extrair valores monetários da tabela oficial do INSS.');
   }
 
-  const value = Math.max(...amounts);
   return {
-    value,
+    value: Math.max(...amounts),
     year: Number(sectionMatch[1]),
     updatedAt: updatedMatch[1],
     sourceUrl: OFFICIAL_INSS_TABLE_URL,
@@ -63,14 +62,21 @@ export async function updateInssCeiling({ fetcher = fetch, filePath = new URL('.
     previous = JSON.parse(await readFile(filePath, 'utf8'));
   } catch {}
 
-  if (previous.value === next.value && previous.year === next.year && previous.updatedAt === next.updatedAt) {
-    console.log('Teto do INSS sem alteração:', next.year, next.value);
-    return { changed: false, data: previous };
-  }
+  const changed = previous.value !== next.value
+    || previous.year !== next.year
+    || previous.updatedAt !== next.updatedAt;
 
+  // Refresh verifiedAt even when the ceiling is unchanged. The weekly workflow
+  // commits this timestamp so clients can distinguish a checked source from an old snapshot.
   await writeFile(filePath, JSON.stringify(next, null, 2) + '\n');
-  console.log('Teto do INSS atualizado:', next);
-  return { changed: true, data: next };
+  console.log(
+    changed ? 'Teto do INSS alterado:' : 'Teto do INSS confirmado sem alteração:',
+    next.year,
+    next.value,
+    'verificado em',
+    next.verifiedAt
+  );
+  return { changed, data: next };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

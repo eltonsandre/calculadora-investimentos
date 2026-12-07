@@ -18,7 +18,7 @@ async function loadInssCeiling(){
   const cached=readCache(),now=Date.now();
   if(cached&&now-cached.checkedAt<CACHE_TTL)return{...cached,stale:false};
   try{
-    const response=await fetch(DATA_URL.href,{cache:'no-store'});
+    const response=await fetch(DATA_URL.href+'?v='+now,{cache:'no-store'});
     if(!response.ok)throw new Error('Arquivo de referência indisponível');
     const data=await response.json();
     if(!Number.isFinite(data.value)||data.value<=0||!Number.isInteger(data.year)||!data.updatedAt)throw new Error('Dados do teto inválidos');

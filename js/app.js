@@ -154,10 +154,5 @@ if(projectionButton){
  });
  actionDock.append(projectionButton);
 }
-if(goalButton) actionDock.append(goalButton);
-function updateGlobalActionDock(){
- const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
- actionDock.classList.toggle('goal-active',goalActive);
-}
-document.querySelectorAll('.view-tab').forEach(tab=>tab.addEventListener('click',updateGlobalActionDock));
-updateGlobalActionDock();
+// O botão de aporte permanece dentro do painel Meta Financeira.
+

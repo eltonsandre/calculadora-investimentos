@@ -302,3 +302,40 @@ html body{padding-bottom:0!important}
   left:0!important;
   z-index:2147483647!important;
 }
+
+
+/* CTA da Meta Financeira: contextual, dentro do painel e visualmente distinto. */
+#goal-view #calculate-goal,
+body #goal-view #calculate-goal,
+body.projection-sticky #goal-view #calculate-goal{
+  display:inline-flex!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  align-self:start!important;
+  justify-self:start!important;
+  width:auto!important;
+  min-width:min(260px,100%)!important;
+  max-width:100%!important;
+  margin:8px 0 12px!important;
+  padding:13px 20px!important;
+  background:#83b8ff!important;
+  color:#102238!important;
+  border:1px solid #a6ceff!important;
+  box-shadow:0 5px 16px #0003!important;
+  z-index:auto!important;
+}
+#goal-view #calculate-goal:hover{filter:brightness(1.06)}
+#goal-view #calculate-goal span{color:#102238}
+#global-action-dock #calculate-goal{display:none!important}
+@media(max-width:850px){
+  #goal-view #calculate-goal,
+  body.projection-sticky #goal-view #calculate-goal{
+    display:inline-flex!important;
+    width:100%!important;
+    min-width:0!important;
+    justify-content:center!important;
+    margin:8px 0 12px!important;
+  }
+  body.projection-sticky #goal-view .goal-panel{padding-bottom:16px!important}
+}

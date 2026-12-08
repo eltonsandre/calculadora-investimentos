@@ -48,3 +48,30 @@ html,body{width:100%;min-width:0;overflow-x:hidden}
 
 /* Keep all three simulator tabs visible on narrow mobile screens. */
 @media(max-width:520px){.view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px;padding:4px}.view-tab{min-width:0;width:100%;padding:10px 4px;font-size:clamp(10px,2.8vw,12px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:center}}
+
+
+/* Android/mobile: keep the comparison table inside its panel and allow horizontal touch scrolling. */
+.comparison,
+#comparison-view,
+#goal-view,
+.results{min-width:0;max-width:100%}
+.table-scroll{
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ overflow-x:auto;
+ overflow-y:hidden;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-x:contain;
+ touch-action:pan-x pan-y;
+ scrollbar-width:thin;
+}
+.comparison table{width:100%;min-width:520px}
+.table-scroll:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.comparison-scroll-hint{display:none}
+.goal-panel{width:100%;min-width:0;max-width:100%;box-sizing:border-box;align-self:start}
+.goal-fields,.goal-fields label{min-width:0}
+@media(max-width:600px){
+ .comparison-scroll-hint{display:block;margin:8px 0 0!important}
+ #goal-view .goal-panel{height:auto;max-height:none;overflow:visible}
+}

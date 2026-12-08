@@ -56,8 +56,8 @@ function calculateGoal(){
 }
 $('calculate-goal').addEventListener('click',calculateGoal);
 ['goal-current-age','goal-target-age','goal-target','goal-initial','goal-cdi','goal-cdi-percent','goal-inflation'].forEach(id=>$(id).addEventListener('input',()=>{if($('goal-results').querySelector('.goal-highlight'))calculateGoal()}));
-$('selic').addEventListener('input',()=>{$('goal-cdi').value=(Math.max(0,Number($('selic').value)||0)*.99).toFixed(2)});
-$('inflation').addEventListener('input',()=>{$('goal-inflation').value=$('inflation').value});
+$('selic').addEventListener('input',()=>{$('goal-cdi').value=(Math.max(0,Number($('selic').value)||0)*.99).toFixed(2);$('goal-cdi').dispatchEvent(new Event('input',{bubbles:true}))});
+$('inflation').addEventListener('input',()=>{$('goal-inflation').value=$('inflation').value;$('goal-inflation').dispatchEvent(new Event('input',{bubbles:true}))});
 
 bindViewTabs();
 $('simulation-form').addEventListener('submit',e=>{e.preventDefault();render()});

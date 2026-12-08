@@ -231,3 +231,22 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
 @media(max-width:850px){
  #goal-view #calculate-goal{display:none!important}
 }
+
+
+/* Meta Financeira: as duas ações coexistem; nenhuma reutiliza ou substitui a outra. */
+@media(max-width:850px){
+ body.projection-sticky #goal-view #calculate-goal{
+  display:block!important;
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(72px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:calc(100vw - 28px)!important;
+  max-width:520px!important;
+  margin:0!important;
+  z-index:1001!important;
+  box-shadow:0 8px 28px #000b!important;
+ }
+ body.projection-sticky #goal-view .goal-panel{padding-bottom:150px!important}
+}

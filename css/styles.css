@@ -211,6 +211,22 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
  body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:23px!important}
 }
 
+/* Widescreen: the in-panel goal CTA must never stick to the viewport. */
+@media(min-width:851px){
+ #goal-view #calculate-goal,
+ body.goal-cta-sticky #goal-view #calculate-goal{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-top:10px!important;
+  z-index:auto!important;
+  box-shadow:none!important;
+ }
+ #goal-view .goal-panel{padding-bottom:23px!important}
+}
+
 /* Mobile: use only the shared fixed footer CTA in the financial-goal tab. */
 @media(max-width:850px){
  #goal-view #calculate-goal{display:none!important}

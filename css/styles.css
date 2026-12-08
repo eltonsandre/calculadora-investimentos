@@ -158,3 +158,13 @@ body.goal-cta-sticky #calculate-goal{
  box-shadow:0 8px 28px #000b;
 }
 body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
+
+/* Keep duration value, steppers and its unit selector on one compact row. */
+.duration-stepper{grid-template-columns:44px minmax(0,1fr) 44px 104px;max-width:100%;gap:7px}
+.duration-stepper select{width:100%;min-width:0;margin:0;height:44px;padding:8px 7px;font-size:12px}
+@media(max-width:520px){
+ .duration-stepper{grid-template-columns:42px minmax(0,1fr) 42px 94px;gap:6px}
+ .duration-stepper .stepper-button{width:42px;min-width:42px;height:44px;min-height:44px;font-size:22px}
+ .duration-stepper input{min-width:0;padding:10px 3px;font-size:15px}
+ .duration-stepper select{height:44px;padding:7px 5px;font-size:11px}
+}

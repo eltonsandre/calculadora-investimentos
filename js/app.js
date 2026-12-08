@@ -75,8 +75,13 @@ $('inflation').addEventListener('input',()=>{$('goal-inflation').value=$('inflat
 
 bindViewTabs();
 $('simulation-form').addEventListener('submit',e=>{e.preventDefault();render()});
-$('cdb-increase').addEventListener('click',()=>{$('cdb').value=Math.min(300,(Number($('cdb').value)||100)+1);render()});
-$('cdb-decrease').addEventListener('click',()=>{$('cdb').value=Math.max(1,(Number($('cdb').value)||100)-1);render()});
+function changeCdbRate(delta){
+ const input=$('cdb'),current=Number(input.value)||100;
+ input.value=Math.min(300,Math.max(1,Math.round((current+delta*.01)*100)/100)).toFixed(2);
+ render();
+}
+$('cdb-increase').addEventListener('click',()=>changeCdbRate(1));
+$('cdb-decrease').addEventListener('click',()=>changeCdbRate(-1));
 $('cdb').addEventListener('input',()=>{const value=Number($('cdb').value);if(value>=1&&value<=300)render()});
 function updateDurationLabel(){
  const unit=$('duration-unit').value;

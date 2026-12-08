@@ -28,19 +28,11 @@ function updateGoalSticky(){
 function updateProjectionSticky(){
  if(projectionStickyFrame)cancelAnimationFrame(projectionStickyFrame);
  projectionStickyFrame=requestAnimationFrame(()=>{
-  const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
-  const goalPanel=$('goal-view'),currentAgeField=$('goal-current-age')?.closest('label');
-  const action=$('simulation-form')?.querySelector(':scope > .primary');
+  // A ação de projeção é independente e permanece sempre com seu próprio rótulo.
+  // O cálculo de aporte usa exclusivamente o botão #calculate-goal.
+  const goalPanel=$('goal-view');
   const goalPanelVisible=goalPanel&&goalPanel.getBoundingClientRect().bottom>0;
-  const keepDocked=!goalActive||goalPanelVisible;
-  document.body.classList.toggle('projection-sticky',keepDocked);
-  if(action){
-   const height=viewportHeight();
-   const dockTop=height-action.offsetHeight-24;
-   const currentAgePassed=goalActive&&currentAgeField&&currentAgeField.getBoundingClientRect().bottom<dockTop;
-   action.dataset.actionMode=currentAgePassed?'goal':'projection';
-   action.innerHTML=currentAgePassed?'Calcular aporte necessário <span>↗</span>':'Calcular projeção <span>↗</span>';
-  }
+  document.body.classList.toggle('projection-sticky',goalPanelVisible||$('tab-goal').getAttribute('aria-selected')!=='true');
  });
 }
 window.addEventListener('scroll',updateGoalSticky,{passive:true});
@@ -116,8 +108,7 @@ bindViewTabs();
 $('simulation-form').addEventListener('submit',e=>{
  e.preventDefault();
  const action=$('simulation-form').querySelector(':scope > .primary');
- if(action?.dataset.actionMode==='goal'&&$('tab-goal').getAttribute('aria-selected')==='true')calculateGoal();
- else render();
+ render();
 });
 function changeCdbRate(delta){
  const input=$('cdb'),current=Number(input.value)||100;

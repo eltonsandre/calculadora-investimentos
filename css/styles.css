@@ -45,3 +45,6 @@ html,body{width:100%;min-width:0;overflow-x:hidden}
 }
 
 .goal-panel{display:grid;gap:14px}.goal-panel>p{margin:0}.goal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.goal-fields label{display:block;min-width:0;font-size:12px;font-weight:600;color:#c7d4e3;margin:8px 0}.goal-highlight{display:grid;gap:5px;padding:18px;background:#1b3540;border:1px solid #315b57;border-radius:12px}.goal-highlight strong{font:800 clamp(24px,4vw,34px) Manrope;color:var(--green);overflow-wrap:anywhere}.goal-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.goal-metrics>div{display:grid;gap:6px;padding:12px;background:#0d1827;border:1px solid var(--line);border-radius:10px;min-width:0}.goal-metrics span{font-size:11px;line-height:1.4;color:var(--muted)}.goal-metrics strong{font:700 14px Manrope;overflow-wrap:anywhere}.goal-error{color:#ffb4a9;font-size:12px}@media(max-width:520px){.goal-fields,.goal-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep all three simulator tabs visible on narrow mobile screens. */
+@media(max-width:520px){.view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px;padding:4px}.view-tab{min-width:0;width:100%;padding:10px 4px;font-size:clamp(10px,2.8vw,12px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:center}}

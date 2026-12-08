@@ -339,3 +339,52 @@ body.projection-sticky #goal-view #calculate-goal{
   }
   body.projection-sticky #goal-view .goal-panel{padding-bottom:16px!important}
 }
+
+
+/* Separação definitiva das ações: projeção global e meta contextual. */
+#global-action-dock{
+  display:flex!important;
+}
+#global-action-dock #calculate-projection,
+#global-action-dock>.primary{
+  display:block!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+}
+#goal-view .goal-panel #calculate-goal,
+body.projection-sticky #goal-view .goal-panel #calculate-goal,
+body.goal-cta-sticky #goal-view .goal-panel #calculate-goal{
+  display:inline-flex!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  align-self:flex-start!important;
+  justify-self:start!important;
+  width:auto!important;
+  min-width:min(260px,100%)!important;
+  max-width:100%!important;
+  margin:8px 0 12px!important;
+  padding:13px 20px!important;
+  background:#83b8ff!important;
+  color:#102238!important;
+  border:1px solid #a6ceff!important;
+  box-shadow:0 5px 16px #0003!important;
+  z-index:auto!important;
+}
+#goal-view .goal-panel #calculate-goal span{color:#102238!important}
+#global-action-dock #calculate-goal{display:none!important}
+@media(max-width:850px){
+  #goal-view .goal-panel #calculate-goal,
+  body.projection-sticky #goal-view .goal-panel #calculate-goal,
+  body.goal-cta-sticky #goal-view .goal-panel #calculate-goal{
+    display:flex!important;
+    position:static!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    justify-content:center!important;
+    margin:8px 0 12px!important;
+  }
+  #goal-view .goal-panel{padding-bottom:16px!important}
+}

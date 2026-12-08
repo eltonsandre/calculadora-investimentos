@@ -193,6 +193,24 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
 }
 
 
+/* Desktop override: defeat the generic fixed-footer CTA rule with higher specificity.
+   The goal action stays in normal panel flow at every desktop/widescreen size. */
+@media(min-width:851px){
+ body.goal-cta-sticky #goal-view #calculate-goal{
+  position:static!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-top:10px!important;
+  z-index:auto!important;
+  box-shadow:none!important;
+ }
+ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:23px!important}
+}
+
 /* Mobile: use only the shared fixed footer CTA in the financial-goal tab. */
 @media(max-width:850px){
  #goal-view #calculate-goal{display:none!important}

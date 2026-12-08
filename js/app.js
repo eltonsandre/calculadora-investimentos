@@ -77,6 +77,26 @@ $('simulation-form').addEventListener('submit',e=>{e.preventDefault();render()})
 $('cdb-increase').addEventListener('click',()=>{$('cdb').value=Math.min(300,(Number($('cdb').value)||100)+1);render()});
 $('cdb-decrease').addEventListener('click',()=>{$('cdb').value=Math.max(1,(Number($('cdb').value)||100)-1);render()});
 $('cdb').addEventListener('input',()=>{const value=Number($('cdb').value);if(value>=1&&value<=300)render()});
-$('duration').addEventListener('input',()=>{$('duration-label').textContent=$('duration').value+($('duration-unit').value==='years'?' anos':' meses')});
-$('duration-unit').addEventListener('change',()=>{$('duration').max=$('duration-unit').value==='years'?60:720;$('duration').value=Math.min(Number($('duration').value),Number($('duration').max));$('duration-label').textContent=$('duration').value+($('duration-unit').value==='years'?' anos':' meses')});render();
+function updateDurationLabel(){
+ const unit=$('duration-unit').value;
+ const value=Math.max(1,Number($('duration').value)||1);
+ $('duration-label').textContent=value+(unit==='years'?' anos':' meses');
+ $('duration').max=unit==='years'?60:720;
+}
+function changeDuration(delta){
+ const input=$('duration'),max=$('duration-unit').value==='years'?60:720;
+ input.value=String(Math.min(max,Math.max(1,(Number(input.value)||1)+delta)));
+ updateDurationLabel();
+}
+$('duration-decrease').addEventListener('click',()=>changeDuration(-1));
+$('duration-increase').addEventListener('click',()=>changeDuration(1));
+$('duration').addEventListener('input',updateDurationLabel);
+$('duration-unit').addEventListener('change',()=>{
+ const max=$('duration-unit').value==='years'?60:720;
+ $('duration').max=max;
+ $('duration').value=String(Math.min(Number($('duration').value)||1,max));
+ updateDurationLabel();
+});
+updateDurationLabel();
+render();
 (async()=>{const [v,ceiling]=await Promise.all([loadIndicators(),loadInssCeiling()]);inssCeiling=ceiling;if(v.selic!==undefined){$('selic').value=v.selic.toFixed(2);$('goal-cdi').value=(v.selic*.99).toFixed(2)}if(v.inflation!==undefined){$('inflation').value=v.inflation.toFixed(2);$('goal-inflation').value=v.inflation.toFixed(2)}$('data-status').textContent=Object.keys(v).length?'Indicadores consultados no Banco Central':'API indisponível · taxas editáveis';if($('goal-results').querySelector('.goal-highlight'))calculateGoal();render()})().catch(()=>$('data-status').textContent='API indisponível · taxas editáveis');

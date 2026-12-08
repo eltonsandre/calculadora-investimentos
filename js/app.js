@@ -37,14 +37,15 @@ function bindGoalStepper(id,step,min,max){
 bindGoalStepper('goal-current-age',1,18,100);
 bindGoalStepper('goal-target-age',1,19,110);
 bindGoalStepper('goal-target',1000,1000,Number.MAX_SAFE_INTEGER);
-bindGoalStepper('goal-cdi-percent',1,1,300);
+bindGoalStepper('goal-initial',1000,0,Number.MAX_SAFE_INTEGER);
+bindGoalStepper('goal-cdi-percent',.01,1,300);
 function bindRateStepper(id,min,max){
- const input=$(id),step=.1;
+ const input=$(id),step=.01;
  const change=delta=>{
   const current=Number(input.value);
   const base=Number.isFinite(current)?current:0;
-  const next=Math.min(max,Math.max(min,Math.round((base+delta*step)*10)/10));
-  input.value=next.toFixed(1);
+  const next=Math.min(max,Math.max(min,Math.round((base+delta*step)*100)/100));
+  input.value=next.toFixed(2);
   input.dispatchEvent(new Event('input',{bubbles:true}));
  };
  $(id+'-decrease').addEventListener('click',()=>change(-1));

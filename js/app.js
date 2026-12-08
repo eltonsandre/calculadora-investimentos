@@ -108,8 +108,6 @@ $('cdb-decrease').addEventListener('click',()=>changeCdbRate(-1));
 $('cdb').addEventListener('input',()=>{const value=Number($('cdb').value);if(value>=1&&value<=300)render()});
 function updateDurationLabel(){
  const unit=$('duration-unit').value;
- const value=Math.max(1,Number($('duration').value)||1);
- $('duration-label').textContent=value+(unit==='years'?' anos':' meses');
  $('duration').max=unit==='years'?60:720;
 }
 function changeDuration(delta){

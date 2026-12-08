@@ -24,6 +24,7 @@ function bindGoalStepper(id,step,min,max){
 bindGoalStepper('goal-current-age',1,18,100);
 bindGoalStepper('goal-target-age',1,19,110);
 bindGoalStepper('goal-target',1000,1000,Number.MAX_SAFE_INTEGER);
+bindGoalStepper('goal-cdi-percent',1,1,300);
 
 function calculateGoal(){
  const age=Number($('goal-current-age').value),targetAge=Number($('goal-target-age').value),goal=Math.max(0,Number($('goal-target').value)||0),initial=Math.max(0,Number($('goal-initial').value)||0),cdi=Math.max(0,Number($('goal-cdi').value)||0)/100,pct=Math.max(1,Number($('goal-cdi-percent').value)||100)/100,inflation=Number($('goal-inflation').value||0)/100;

@@ -20,6 +20,11 @@ function viewportHeight(){
 function updateGoalSticky(){
  if(goalStickyFrame)cancelAnimationFrame(goalStickyFrame);
  goalStickyFrame=requestAnimationFrame(()=>{
+  // The bottom-docked goal CTA is a mobile-only behavior.
+  if(window.matchMedia('(min-width: 851px)').matches){
+   document.body.classList.remove('goal-cta-sticky');
+   return;
+  }
   const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
   const panel=$('goal-view'),field=$('goal-target-age-field'),button=$('calculate-goal');
   if(!goalActive||!panel||!field||!button){

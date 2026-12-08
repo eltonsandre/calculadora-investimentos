@@ -26,14 +26,8 @@ function updateGoalSticky(){
  });
 }
 function updateProjectionSticky(){
- if(projectionStickyFrame)cancelAnimationFrame(projectionStickyFrame);
- projectionStickyFrame=requestAnimationFrame(()=>{
-  // A ação de projeção é independente e permanece sempre com seu próprio rótulo.
-  // O cálculo de aporte usa exclusivamente o botão #calculate-goal.
-  const goalPanel=$('goal-view');
-  const goalPanelVisible=goalPanel&&goalPanel.getBoundingClientRect().bottom>0;
-  document.body.classList.toggle('projection-sticky',goalPanelVisible||$('tab-goal').getAttribute('aria-selected')!=='true');
- });
+ // A projeção é global: o dock permanece ativo em qualquer aba.
+ document.body.classList.add('projection-sticky');
 }
 window.addEventListener('scroll',updateGoalSticky,{passive:true});
 window.addEventListener('resize',updateGoalSticky);
@@ -146,7 +140,6 @@ actionDock.id='global-action-dock';
 actionDock.setAttribute('aria-label','Ações da calculadora');
 document.documentElement.append(actionDock);
 const projectionButton=document.querySelector('#simulation-form > #calculate-projection, #simulation-form > button.primary');
-const goalButton=$('calculate-goal');
 if(projectionButton){
  projectionButton.addEventListener('click',event=>{
   event.preventDefault();

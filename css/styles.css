@@ -168,3 +168,7 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
  .duration-stepper input{min-width:0;padding:10px 3px;font-size:15px}
  .duration-stepper select{height:44px;padding:7px 5px;font-size:11px}
 }
+
+/* Keep Selic and IPCA controls on separate rows in all viewport sizes. */
+.indicators-grid{grid-template-columns:minmax(0,1fr)!important;gap:4px 0!important}
+.indicators-grid>label{width:100%;min-width:0}

@@ -20,34 +20,27 @@ function viewportHeight(){
 function updateGoalSticky(){
  if(goalStickyFrame)cancelAnimationFrame(goalStickyFrame);
  goalStickyFrame=requestAnimationFrame(()=>{
-  // The bottom-docked goal CTA is a mobile-only behavior.
-  if(window.matchMedia('(min-width: 851px)').matches){
-   document.body.classList.remove('goal-cta-sticky');
-   return;
-  }
-  const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
-  const panel=$('goal-view'),field=$('goal-target-age-field'),button=$('calculate-goal');
-  if(!goalActive||!panel||!field||!button){
-   document.body.classList.remove('goal-cta-sticky');
-   return;
-  }
-  const panelRect=panel.getBoundingClientRect();
-  const fieldRect=field.getBoundingClientRect();
-  const height=viewportHeight();
-  const dockHeight=button.offsetHeight+24;
-  const dockTop=height-dockHeight;
-  const panelVisible=panelRect.bottom>0&&panelRect.top<height;
-  const targetAgeClearedDock=fieldRect.bottom<dockTop;
-  document.body.classList.toggle('goal-cta-sticky',panelVisible&&targetAgeClearedDock);
+  // The goal action is handled by the shared fixed footer button.
+  // Keep the in-panel action in normal document flow to avoid duplicate CTAs.
+  document.body.classList.remove('goal-cta-sticky');
  });
 }
 function updateProjectionSticky(){
  if(projectionStickyFrame)cancelAnimationFrame(projectionStickyFrame);
  projectionStickyFrame=requestAnimationFrame(()=>{
   const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
-  const goalPanel=$('goal-view');
-  const stillBeforeEndOfGoal=!goalActive||(goalPanel&&goalPanel.getBoundingClientRect().bottom>0);
-  document.body.classList.toggle('projection-sticky',stillBeforeEndOfGoal);
+  const goalPanel=$('goal-view'),currentAgeField=$('goal-current-age')?.closest('label');
+  const action=$('simulation-form')?.querySelector(':scope > .primary');
+  const goalPanelVisible=goalPanel&&goalPanel.getBoundingClientRect().bottom>0;
+  const keepDocked=!goalActive||goalPanelVisible;
+  document.body.classList.toggle('projection-sticky',keepDocked);
+  if(action){
+   const height=viewportHeight();
+   const dockTop=height-action.offsetHeight-24;
+   const currentAgePassed=goalActive&&currentAgeField&&currentAgeField.getBoundingClientRect().bottom<dockTop;
+   action.dataset.actionMode=currentAgePassed?'goal':'projection';
+   action.innerHTML=currentAgePassed?'Calcular aporte necessário <span>↗</span>':'Calcular projeção <span>↗</span>';
+  }
  });
 }
 window.addEventListener('scroll',updateGoalSticky,{passive:true});
@@ -120,7 +113,12 @@ $('selic').addEventListener('input',()=>{$('goal-cdi').value=(Math.max(0,Number(
 $('inflation').addEventListener('input',()=>{$('goal-inflation').value=$('inflation').value;$('goal-inflation').dispatchEvent(new Event('input',{bubbles:true}))});
 
 bindViewTabs();
-$('simulation-form').addEventListener('submit',e=>{e.preventDefault();render()});
+$('simulation-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const action=$('simulation-form').querySelector(':scope > .primary');
+ if(action?.dataset.actionMode==='goal'&&$('tab-goal').getAttribute('aria-selected')==='true')calculateGoal();
+ else render();
+});
 function changeCdbRate(delta){
  const input=$('cdb'),current=Number(input.value)||100;
  input.value=Math.min(300,Math.max(1,Math.round((current+delta*.01)*100)/100)).toFixed(2);

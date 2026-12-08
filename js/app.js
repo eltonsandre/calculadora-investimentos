@@ -13,6 +13,27 @@ function bindCurrencyStepper(id){
 bindCurrencyStepper('initial');
 bindCurrencyStepper('contribution');
 
+let goalStickyFrame=0;
+function updateGoalSticky(){
+ if(goalStickyFrame)cancelAnimationFrame(goalStickyFrame);
+ goalStickyFrame=requestAnimationFrame(()=>{
+  const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
+  const panel=$('goal-view'),field=$('goal-target-field'),button=$('calculate-goal');
+  if(!goalActive||!panel||!field||!button){
+   document.body.classList.remove('goal-cta-sticky');
+   return;
+  }
+  const panelRect=panel.getBoundingClientRect();
+  const fieldRect=field.getBoundingClientRect();
+  const dockHeight=button.offsetHeight+24;
+  const dockTop=window.innerHeight-dockHeight;
+  const panelVisible=panelRect.bottom>0&&panelRect.top<window.innerHeight;
+  const targetClearedDock=fieldRect.bottom<dockTop;
+  document.body.classList.toggle('goal-cta-sticky',panelVisible&&targetClearedDock);
+ });
+}
+window.addEventListener('scroll',updateGoalSticky,{passive:true});
+window.addEventListener('resize',updateGoalSticky);
 function bindViewTabs(){
  const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')},{button:$('tab-goal'),view:$('goal-view')}];
  const activate=index=>{
@@ -23,9 +44,11 @@ function bindViewTabs(){
    item.view.hidden=!active;
   });
   document.body.classList.toggle('projection-sticky',index!==2);
+  updateGoalSticky();
  };
  tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>activate(index)));
  activate(tabs.findIndex(tab=>tab.button.classList.contains('is-active'))>=0?tabs.findIndex(tab=>tab.button.classList.contains('is-active')):0);
+ updateGoalSticky();
 }
 
 function bindGoalStepper(id,step,min,max){

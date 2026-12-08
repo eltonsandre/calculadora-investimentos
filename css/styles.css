@@ -289,3 +289,16 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  #global-action-dock>.primary{width:100%!important}
  body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 }
+
+
+/* O dock flutua sobre o conteúdo sem reservar uma faixa extra de rolagem. */
+html body{padding-bottom:0!important}
+#simulation-form{padding-bottom:0!important}
+#global-action-dock{
+  position:fixed!important;
+  top:auto!important;
+  right:0!important;
+  bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  left:0!important;
+  z-index:2147483647!important;
+}

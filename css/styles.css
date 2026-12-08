@@ -75,3 +75,46 @@ html,body{width:100%;min-width:0;overflow-x:hidden}
  .comparison-scroll-hint{display:block;margin:8px 0 0!important}
  #goal-view .goal-panel{height:auto;max-height:none;overflow:visible}
 }
+
+
+/* Fixed projection action on simulation/comparison; disabled in financial goal. */
+body.projection-sticky #simulation-form{padding-bottom:88px}
+body.projection-sticky #simulation-form>.primary{
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%);
+ width:min(360px,calc(100vw - 28px));
+ margin:0!important;
+ z-index:1000;
+ box-shadow:0 8px 28px #000b;
+}
+@media(max-width:850px){
+ body.projection-sticky #simulation-form>.primary{
+  width:calc(100vw - 28px);
+  max-width:520px;
+ }
+}
+
+/* Force a real, independently touch-scrollable comparison viewport on Android. */
+.table-scroll{
+ display:block;
+ position:relative;
+ box-sizing:border-box;
+ width:100%;
+ max-width:100%;
+ min-width:0;
+ overflow-x:auto!important;
+ overflow-y:hidden;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-x pan-y;
+ overscroll-behavior-x:contain;
+}
+.table-scroll table{
+ width:max-content;
+ min-width:560px;
+ table-layout:auto;
+}
+.table-scroll th,.table-scroll td{white-space:nowrap}
+#comparison-view,.comparison,.results{min-width:0;width:100%;max-width:100%}

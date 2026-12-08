@@ -13,27 +13,44 @@ function bindCurrencyStepper(id){
 bindCurrencyStepper('initial');
 bindCurrencyStepper('contribution');
 
-let goalStickyFrame=0;
+let goalStickyFrame=0,projectionStickyFrame=0;
+function viewportHeight(){
+ return window.visualViewport?.height||window.innerHeight;
+}
 function updateGoalSticky(){
  if(goalStickyFrame)cancelAnimationFrame(goalStickyFrame);
  goalStickyFrame=requestAnimationFrame(()=>{
   const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
-  const panel=$('goal-view'),field=$('goal-target-field'),button=$('calculate-goal');
+  const panel=$('goal-view'),field=$('goal-target-age-field'),button=$('calculate-goal');
   if(!goalActive||!panel||!field||!button){
    document.body.classList.remove('goal-cta-sticky');
    return;
   }
   const panelRect=panel.getBoundingClientRect();
   const fieldRect=field.getBoundingClientRect();
+  const height=viewportHeight();
   const dockHeight=button.offsetHeight+24;
-  const dockTop=window.innerHeight-dockHeight;
-  const panelVisible=panelRect.bottom>0&&panelRect.top<window.innerHeight;
-  const targetClearedDock=fieldRect.bottom<dockTop;
-  document.body.classList.toggle('goal-cta-sticky',panelVisible&&targetClearedDock);
+  const dockTop=height-dockHeight;
+  const panelVisible=panelRect.bottom>0&&panelRect.top<height;
+  const targetAgeClearedDock=fieldRect.bottom<dockTop;
+  document.body.classList.toggle('goal-cta-sticky',panelVisible&&targetAgeClearedDock);
+ });
+}
+function updateProjectionSticky(){
+ if(projectionStickyFrame)cancelAnimationFrame(projectionStickyFrame);
+ projectionStickyFrame=requestAnimationFrame(()=>{
+  const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
+  const goalPanel=$('goal-view');
+  const stillBeforeEndOfGoal=!goalActive||(goalPanel&&goalPanel.getBoundingClientRect().bottom>0);
+  document.body.classList.toggle('projection-sticky',stillBeforeEndOfGoal);
  });
 }
 window.addEventListener('scroll',updateGoalSticky,{passive:true});
 window.addEventListener('resize',updateGoalSticky);
+window.visualViewport?.addEventListener('resize',updateGoalSticky);
+window.visualViewport?.addEventListener('scroll',updateGoalSticky);
+window.addEventListener('scroll',updateProjectionSticky,{passive:true});
+window.addEventListener('resize',updateProjectionSticky);
 function bindViewTabs(){
  const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')},{button:$('tab-goal'),view:$('goal-view')}];
  const activate=index=>{
@@ -43,12 +60,13 @@ function bindViewTabs(){
    item.button.setAttribute('aria-selected',String(active));
    item.view.hidden=!active;
   });
-  document.body.classList.toggle('projection-sticky',index!==2);
   updateGoalSticky();
+  updateProjectionSticky();
  };
  tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>activate(index)));
  activate(tabs.findIndex(tab=>tab.button.classList.contains('is-active'))>=0?tabs.findIndex(tab=>tab.button.classList.contains('is-active')):0);
  updateGoalSticky();
+ updateProjectionSticky();
 }
 
 function bindGoalStepper(id,step,min,max){

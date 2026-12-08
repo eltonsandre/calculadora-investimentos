@@ -172,3 +172,20 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
 /* Keep Selic and IPCA controls on separate rows in all viewport sizes. */
 .indicators-grid{grid-template-columns:minmax(0,1fr)!important;gap:4px 0!important}
 .indicators-grid>label{width:100%;min-width:0}
+
+/* Desktop: keep the goal action in the financial-goal panel flow.
+   Small screens retain the bottom-docked scroll behavior. */
+@media(min-width:851px){
+ body.goal-cta-sticky #calculate-goal,
+ #goal-view #calculate-goal{
+  position:static!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-top:10px!important;
+ }
+ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:23px}
+}

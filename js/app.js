@@ -25,6 +25,23 @@ bindGoalStepper('goal-current-age',1,18,100);
 bindGoalStepper('goal-target-age',1,19,110);
 bindGoalStepper('goal-target',1000,1000,Number.MAX_SAFE_INTEGER);
 bindGoalStepper('goal-cdi-percent',1,1,300);
+function bindRateStepper(id,min,max){
+ const input=$(id),step=.1;
+ const change=delta=>{
+  const current=Number(input.value);
+  const base=Number.isFinite(current)?current:0;
+  const next=Math.min(max,Math.max(min,Math.round((base+delta*step)*10)/10));
+  input.value=next.toFixed(1);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ $(id+'-decrease').addEventListener('click',()=>change(-1));
+ $(id+'-increase').addEventListener('click',()=>change(1));
+}
+bindRateStepper('selic',0,100);
+bindRateStepper('inflation',-10,100);
+bindRateStepper('goal-cdi',0,100);
+bindRateStepper('goal-inflation',-10,100);
+
 
 function calculateGoal(){
  const age=Number($('goal-current-age').value),targetAge=Number($('goal-target-age').value),goal=Math.max(0,Number($('goal-target').value)||0),initial=Math.max(0,Number($('goal-initial').value)||0),cdi=Math.max(0,Number($('goal-cdi').value)||0)/100,pct=Math.max(1,Number($('goal-cdi-percent').value)||100)/100,inflation=Number($('goal-inflation').value||0)/100;

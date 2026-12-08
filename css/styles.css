@@ -118,3 +118,14 @@ body.projection-sticky #simulation-form>.primary{
 }
 .table-scroll th,.table-scroll td{white-space:nowrap}
 #comparison-view,.comparison,.results{min-width:0;width:100%;max-width:100%}
+
+body:not(.projection-sticky) #simulation-form>.primary{
+ position:static!important;
+ left:auto!important;
+ right:auto!important;
+ bottom:auto!important;
+ transform:none!important;
+ width:100%;
+ max-width:none;
+ margin-top:10px!important;
+}

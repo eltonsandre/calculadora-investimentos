@@ -139,3 +139,7 @@ body:not(.projection-sticky) #simulation-form>.primary{
  #simulation-form>.field-grid label{width:100%;min-width:0}
  #simulation-form>.field-grid .stepper{width:100%}
 }
+
+
+/* Goal existing wealth controls use the same full-width stepper layout. */
+#goal-initial-decrease,#goal-initial-increase{min-width:44px}

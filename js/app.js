@@ -144,7 +144,7 @@ render();
 const actionDock=document.createElement('div');
 actionDock.id='global-action-dock';
 actionDock.setAttribute('aria-label','Ações da calculadora');
-document.body.append(actionDock);
+document.documentElement.append(actionDock);
 const projectionButton=document.querySelector('#simulation-form > #calculate-projection, #simulation-form > button.primary');
 const goalButton=$('calculate-goal');
 if(projectionButton){

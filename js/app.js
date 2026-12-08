@@ -13,7 +13,20 @@ function bindCurrencyStepper(id){
 bindCurrencyStepper('initial');
 bindCurrencyStepper('contribution');
 
-function bindViewTabs(){const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')},{button:$('tab-goal'),view:$('goal-view')}];tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>{tabs.forEach((item,i)=>{const active=i===index;item.button.classList.toggle('is-active',active);item.button.setAttribute('aria-selected',String(active));item.view.hidden=!active})}))}
+function bindViewTabs(){
+ const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')},{button:$('tab-goal'),view:$('goal-view')}];
+ const activate=index=>{
+  tabs.forEach((item,i)=>{
+   const active=i===index;
+   item.button.classList.toggle('is-active',active);
+   item.button.setAttribute('aria-selected',String(active));
+   item.view.hidden=!active;
+  });
+  document.body.classList.toggle('projection-sticky',index!==2);
+ };
+ tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>activate(index)));
+ activate(tabs.findIndex(tab=>tab.button.classList.contains('is-active'))>=0?tabs.findIndex(tab=>tab.button.classList.contains('is-active')):0);
+}
 
 function bindGoalStepper(id,step,min,max){
  const input=$(id),decrease=$(id+'-decrease'),increase=$(id+'-increase');

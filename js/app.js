@@ -139,3 +139,25 @@ $('duration-unit').addEventListener('change',()=>{
 updateDurationLabel();
 render();
 (async()=>{const [v,ceiling]=await Promise.all([loadIndicators(),loadInssCeiling()]);inssCeiling=ceiling;if(v.selic!==undefined){$('selic').value=v.selic.toFixed(2);$('goal-cdi').value=(v.selic*.99).toFixed(2)}if(v.inflation!==undefined){$('inflation').value=v.inflation.toFixed(2);$('goal-inflation').value=v.inflation.toFixed(2)}$('data-status').textContent=Object.keys(v).length?'Indicadores consultados no Banco Central':'API indisponível · taxas editáveis';if($('goal-results').querySelector('.goal-highlight'))calculateGoal();render()})().catch(()=>$('data-status').textContent='API indisponível · taxas editáveis');
+
+// Ações fixas fora dos painéis/abas: evita que stacking contexts escondam os botões.
+const actionDock=document.createElement('div');
+actionDock.id='global-action-dock';
+actionDock.setAttribute('aria-label','Ações da calculadora');
+document.body.append(actionDock);
+const projectionButton=document.querySelector('#simulation-form > #calculate-projection, #simulation-form > button.primary');
+const goalButton=$('calculate-goal');
+if(projectionButton){
+ projectionButton.addEventListener('click',event=>{
+  event.preventDefault();
+  $('simulation-form').requestSubmit();
+ });
+ actionDock.append(projectionButton);
+}
+if(goalButton) actionDock.append(goalButton);
+function updateGlobalActionDock(){
+ const goalActive=$('tab-goal').getAttribute('aria-selected')==='true';
+ actionDock.classList.toggle('goal-active',goalActive);
+}
+document.querySelectorAll('.view-tab').forEach(tab=>tab.addEventListener('click',updateGlobalActionDock));
+updateGlobalActionDock();

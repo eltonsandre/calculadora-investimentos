@@ -173,19 +173,21 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
 .indicators-grid{grid-template-columns:minmax(0,1fr)!important;gap:4px 0!important}
 .indicators-grid>label{width:100%;min-width:0}
 
-/* Desktop: keep the goal action in the financial-goal panel flow.
-   Small screens retain the bottom-docked scroll behavior. */
+/* Desktop: keep the goal action anchored within its own panel.
+   It may stick to the panel's lower edge while scrolling, but never to the viewport.
+   Small screens retain the shared fixed-footer behavior. */
 @media(min-width:851px){
- body.goal-cta-sticky #calculate-goal,
+ #goal-view .goal-panel{position:relative}
  #goal-view #calculate-goal{
-  position:static!important;
+  position:sticky!important;
+  bottom:12px!important;
   left:auto!important;
   right:auto!important;
-  bottom:auto!important;
   transform:none!important;
   width:100%!important;
   max-width:none!important;
   margin-top:10px!important;
+  z-index:5;
  }
  body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:23px}
 }

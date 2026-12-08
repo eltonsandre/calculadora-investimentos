@@ -15,6 +15,16 @@ bindCurrencyStepper('contribution');
 
 function bindViewTabs(){const tabs=[{button:$('tab-simulation'),view:$('simulation-view')},{button:$('tab-comparison'),view:$('comparison-view')},{button:$('tab-goal'),view:$('goal-view')}];tabs.forEach((tab,index)=>tab.button.addEventListener('click',()=>{tabs.forEach((item,i)=>{const active=i===index;item.button.classList.toggle('is-active',active);item.button.setAttribute('aria-selected',String(active));item.view.hidden=!active})}))}
 
+function bindGoalStepper(id,step,min,max){
+ const input=$(id),decrease=$(id+'-decrease'),increase=$(id+'-increase');
+ const change=delta=>{const current=Number(input.value)||0;const next=Math.min(max,Math.max(min,current+delta));input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}))};
+ decrease.addEventListener('click',()=>change(-step));
+ increase.addEventListener('click',()=>change(step));
+}
+bindGoalStepper('goal-current-age',1,18,100);
+bindGoalStepper('goal-target-age',1,19,110);
+bindGoalStepper('goal-target',1000,1000,Number.MAX_SAFE_INTEGER);
+
 function calculateGoal(){
  const age=Number($('goal-current-age').value),targetAge=Number($('goal-target-age').value),goal=Math.max(0,Number($('goal-target').value)||0),initial=Math.max(0,Number($('goal-initial').value)||0),cdi=Math.max(0,Number($('goal-cdi').value)||0)/100,pct=Math.max(1,Number($('goal-cdi-percent').value)||100)/100,inflation=Number($('goal-inflation').value||0)/100;
  const years=targetAge-age,months=years*12,box=$('goal-results');

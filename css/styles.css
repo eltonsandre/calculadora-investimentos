@@ -189,3 +189,9 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
  }
  body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:23px}
 }
+
+
+/* Mobile: use only the shared fixed footer CTA in the financial-goal tab. */
+@media(max-width:850px){
+ #goal-view #calculate-goal{display:none!important}
+}

@@ -250,3 +250,42 @@ body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}
  }
  body.projection-sticky #goal-view .goal-panel{padding-bottom:150px!important}
 }
+
+
+/* Dock global: fora de forms, painéis sticky e painéis de abas, sempre acima do conteúdo. */
+#global-action-dock{
+ position:fixed!important;
+ inset:auto 0 calc(12px + env(safe-area-inset-bottom)) 0!important;
+ z-index:2147483000!important;
+ display:flex;
+ flex-direction:column-reverse;
+ align-items:center;
+ gap:10px;
+ width:100%;
+ padding:0 14px;
+ pointer-events:none;
+ isolation:isolate;
+}
+#global-action-dock>.primary{
+ display:block!important;
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+ width:min(520px,100%)!important;
+ max-width:520px!important;
+ margin:0!important;
+ z-index:auto!important;
+ pointer-events:auto;
+ box-shadow:0 8px 28px #000c!important;
+}
+#global-action-dock:not(.goal-active) #calculate-goal{display:none!important}
+#global-action-dock.goal-active #calculate-goal{display:block!important}
+#global-action-dock #calculate-projection,
+#global-action-dock #simulation-form>button.primary{display:block!important}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+#simulation-form{padding-bottom:0!important}
+@media(max-width:850px){
+ #global-action-dock{gap:8px}
+ #global-action-dock>.primary{width:100%!important}
+ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}

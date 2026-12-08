@@ -143,3 +143,18 @@ body:not(.projection-sticky) #simulation-form>.primary{
 
 /* Goal existing wealth controls use the same full-width stepper layout. */
 #goal-initial-decrease,#goal-initial-increase{min-width:44px}
+
+
+/* Goal CTA docks only after the target amount field clears its footprint. */
+body.goal-cta-sticky #calculate-goal{
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%);
+ width:min(520px,calc(100vw - 28px));
+ margin:0!important;
+ z-index:1001;
+ box-shadow:0 8px 28px #000b;
+}
+body.goal-cta-sticky #goal-view .goal-panel{padding-bottom:88px}

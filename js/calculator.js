@@ -14,8 +14,8 @@ function simulate(p){
   const year=Math.ceil(m/12),selic=futureRate(p.selic,year,p.scenario),cdi=selic*.99;
   const selicM=Math.pow(1+selic,1/12)-1,cdiM=Math.pow(1+cdi,1/12)-1;
   const cdbM=Math.pow(1+cdiM,cdbMultiplier)-1;
-  const ipcaTreasuryRate=(1+p.inflation)*(1+futureRate(ipcaTreasurySpread,year,p.scenario))-1;
-  const ipcaCdbRate=(1+p.inflation)*(1+futureRate(ipcaCdbSpread,year,p.scenario))-1;
+  const ipcaTreasuryRate=(1+p.inflation)*(1+ipcaTreasurySpread)-1;
+  const ipcaCdbRate=(1+p.inflation)*(1+ipcaCdbSpread)-1;
   const treasuryIpcaM=Math.pow(1+ipcaTreasuryRate,1/12)-1;
   const cdbIpcaM=Math.pow(1+ipcaCdbRate,1/12)-1;
   const deposit=p.frequency==='monthly'?p.contribution:(m%12===0?p.contribution:0);

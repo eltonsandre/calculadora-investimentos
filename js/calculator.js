@@ -1,12 +1,20 @@
 const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(v)?v:0);
-function taxRate(months){return months<=6?.225:months<=12?.20:months<=24?.175:.15}
+
+// Faixas simplificadas em meses: até 6m = 22,5%; até 12m = 20%;
+// até 24m = 17,5%; acima de 24m = 15%.
+function taxRate(months){
+ const period=Math.max(0,Number(months)||0);
+ if(period<=6)return .225;
+ if(period<=12)return .20;
+ if(period<=24)return .175;
+ return .15;
+}
 function futureRate(base,year,scenario){if(scenario==='conservative')return Math.max(.04,base*(1-.035*Math.min(year,8)));if(scenario==='optimistic')return Math.min(.25,base*(1+.015*Math.min(year,8)));return base}
 function simulate(p){
  const keys=['poupanca','tesouro','cdb','tesouroIpca','cdbIpca'];
  const balances=Object.fromEntries(keys.map(k=>[k,p.initial]));
  const series=Object.fromEntries(keys.map(k=>[k,[]]));
  let invested=p.initial;
- const infM=Math.pow(1+p.inflation,1/12)-1;
  const cdbMultiplier=Math.min(3,Math.max(.01,Number(p.cdb)||100)/100);
  const ipcaTreasurySpread=Math.max(0,Number(p.tesouroIpca)||0);
  const ipcaCdbSpread=Math.max(0,Number(p.cdbIpca)||0);
@@ -33,4 +41,4 @@ function simulate(p){
  const summary=keys.map(key=>{const gross=balances[key],tax=key==='poupanca'?0:Math.max(0,gross-invested)*taxRate(p.months),net=gross-tax;return{key,net,real:net/Math.pow(1+p.inflation,p.months/12),profit:net-invested}});
  return{series,summary,invested}
 }
-export{money,simulate};
+export{money,simulate,taxRate};

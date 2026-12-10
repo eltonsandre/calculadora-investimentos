@@ -408,3 +408,7 @@ body.goal-cta-sticky #goal-view .goal-panel #calculate-goal{
 .goal-premises span,.goal-premises small{font-size:11px;color:var(--muted);line-height:1.4}
 .goal-premises strong{font:700 16px Manrope;color:var(--text);overflow-wrap:anywhere}
 @media(max-width:600px){.goal-premises{grid-template-columns:minmax(0,1fr)}}
+
+/* Cabeçalho agrupado das duas colunas de rendimento no comparativo. */
+.comparison th.rendimento-group{text-align:center;color:var(--green);font-weight:700;letter-spacing:.2px}
+.comparison thead tr:nth-child(2) th{text-align:center}

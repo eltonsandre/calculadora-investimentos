@@ -1,4 +1,4 @@
-import { money, simulate } from './calculator.js';
+import { money, simulate, taxRate } from './calculator.js';
 import { loadIndicators } from './economic-data.js';
 
 const $ = id => document.getElementById(id);
@@ -118,7 +118,7 @@ function render() {
   $('winner-value').textContent = money(best.net);
 
   const rates = monthlyRates(p);
-  const monthlyTaxFactor = 1 - (p.months <= 6 ? .225 : p.months <= 12 ? .20 : p.months <= 24 ? .175 : .15);
+  const monthlyTaxFactor = 1 - taxRate(p.months);
   $('comparison-body').innerHTML = [...result.summary]
     .sort((a, b) => b.profit - a.profit || b.net - a.net)
     .map((item, index) => {

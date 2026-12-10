@@ -428,3 +428,12 @@ body.goal-cta-sticky #goal-view .goal-panel #calculate-goal{
   border-top:0;
   padding-top:9px;
 }
+
+/* Separador vertical apenas no cabeçalho: delimita as duas subcolunas de Rendimento. */
+.comparison thead tr:nth-child(2) th:first-child{
+  border-right:1px solid var(--line);
+}
+.comparison thead tr:first-child th.rendimento-group{
+  border-left:1px solid var(--line);
+  border-right:1px solid var(--line);
+}

@@ -142,7 +142,7 @@ const actionDock=document.createElement('div');
 actionDock.id='global-action-dock';
 actionDock.setAttribute('aria-label','Ações da calculadora');
 document.documentElement.append(actionDock);
-const projectionButton=document.querySelector('#simulation-form > #calculate-projection, #simulation-form > button.primary');
+const projectionButton=document.querySelector('#simulation-form #calculate-projection, #simulation-form button.primary');
 if(projectionButton){
  projectionButton.addEventListener('click',event=>{
   event.preventDefault();

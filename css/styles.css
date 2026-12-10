@@ -399,3 +399,12 @@ body.goal-cta-sticky #goal-view .goal-panel #calculate-goal{
 .premises-card{border-color:#34475e}
 .premises-card>.primary{position:static}
 @media(max-width:850px){.inputs{position:static}}
+
+
+/* Página independente da Meta Financeira e resumo das premissas compartilhadas. */
+.goal-layout{grid-template-columns:minmax(0,1fr);max-width:900px;margin-inline:auto}
+.goal-premises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0}
+.goal-premises>div{display:grid;gap:5px;padding:13px;background:#0d1827;border:1px solid var(--line);border-radius:10px;min-width:0}
+.goal-premises span,.goal-premises small{font-size:11px;color:var(--muted);line-height:1.4}
+.goal-premises strong{font:700 16px Manrope;color:var(--text);overflow-wrap:anywhere}
+@media(max-width:600px){.goal-premises{grid-template-columns:minmax(0,1fr)}}

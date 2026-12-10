@@ -412,3 +412,19 @@ body.goal-cta-sticky #goal-view .goal-panel #calculate-goal{
 /* Cabeçalho agrupado das duas colunas de rendimento no comparativo. */
 .comparison th.rendimento-group{text-align:center;color:var(--green);font-weight:700;letter-spacing:.2px}
 .comparison thead tr:nth-child(2) th{text-align:center}
+
+/* O título Rendimento fica centralizado e visualmente conectado às duas subcolunas. */
+.comparison th.rendimento-group{
+  text-align:center!important;
+  vertical-align:bottom;
+  border-top:2px solid var(--green);
+  border-bottom:1px solid var(--line);
+  padding-top:9px;
+  padding-bottom:10px;
+  position:relative;
+}
+.comparison thead tr:nth-child(2) th{
+  text-align:center;
+  border-top:0;
+  padding-top:9px;
+}

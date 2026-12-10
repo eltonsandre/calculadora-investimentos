@@ -87,6 +87,24 @@ function draw(series) {
   });
 }
 
+function monthlyRates(p) {
+  const year = Math.ceil(p.months / 12);
+  const selic = p.scenario === 'conservative'
+    ? Math.max(.04, p.selic * (1 - .035 * Math.min(year, 8)))
+    : p.scenario === 'optimistic'
+      ? Math.min(.25, p.selic * (1 + .015 * Math.min(year, 8)))
+      : p.selic;
+  const cdi = selic * .99;
+  const effective = annual => Math.pow(1 + annual, 1 / 12) - 1;
+  return {
+    poupanca: effective(.7 * selic),
+    tesouro: effective(selic),
+    cdb: Math.pow(1 + effective(cdi), Math.min(3, Math.max(.01, p.cdb / 100))) - 1,
+    tesouroIpca: effective((1 + p.inflation) * (1 + p.tesouroIpca) - 1),
+    cdbIpca: effective((1 + p.inflation) * (1 + p.cdbIpca) - 1)
+  };
+}
+
 function render() {
   const p = params();
   const result = simulate(p);
@@ -99,16 +117,23 @@ function render() {
   $('winner-name').textContent = labels[best.key];
   $('winner-value').textContent = money(best.net);
 
+  const rates = monthlyRates(p);
+  const monthlyTaxFactor = 1 - (p.months <= 6 ? .225 : p.months <= 12 ? .20 : p.months <= 24 ? .175 : .15);
   $('comparison-body').innerHTML = [...result.summary]
     .sort((a, b) => b.profit - a.profit || b.net - a.net)
-    .map((item, index) => `
-      <tr>
-        <td><span class="ranking">${index + 1}º</span> ${labels[item.key]}</td>
-        <td>${money(item.net)}</td>
-        <td>${money(item.real)}</td>
-        <td>${money(item.profit)}</td>
-      </tr>
-    `).join('');
+    .map((item, index) => {
+      const monthlyGross = item.net * rates[item.key];
+      const monthlyNet = monthlyGross * (item.key === 'poupanca' ? 1 : monthlyTaxFactor);
+      return `
+        <tr>
+          <td><span class="ranking">${index + 1}º</span> ${labels[item.key]}</td>
+          <td>${money(item.net)}</td>
+          <td>${money(item.real)}</td>
+          <td>${money(item.profit)}</td>
+          <td>${money(monthlyNet)}</td>
+        </tr>
+      `;
+    }).join('');
 
   draw(result.series);
 }
@@ -145,7 +170,6 @@ function setActiveTab(activeId) {
     button.tabIndex = active ? 0 : -1;
     panel.hidden = !active;
   });
-  // Recalcula e redesenha ao abrir o comparativo, inclusive após mudança de premissas.
   if (activeId === 'tab-comparison') render();
 }
 
@@ -218,7 +242,6 @@ render();
   }
 })();
 
-// Mantém o botão global fora dos painéis, sem perder o vínculo com o formulário.
 const actionDock = document.createElement('div');
 actionDock.id = 'global-action-dock';
 actionDock.setAttribute('aria-label', 'Ações da calculadora');

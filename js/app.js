@@ -111,7 +111,8 @@ function changeCdbRate(delta){
 }
 $('cdb-increase').addEventListener('click',()=>changeCdbRate(1));
 $('cdb-decrease').addEventListener('click',()=>changeCdbRate(-1));
-$('cdb').addEventListener('input',()=>{const value=Number($('cdb').value);if(value>=1&&value<=300)render()});\n['tesouro-ipca','cdb-ipca'].forEach(id=>{bindRateStepper(id,0,30);$(id).addEventListener('input',()=>{const value=Number($(id).value);if(value>=0&&value<=30)render()})});
+$('cdb').addEventListener('input',()=>{const value=Number($('cdb').value);if(value>=1&&value<=300)render()});
+['tesouro-ipca','cdb-ipca'].forEach(id=>{bindRateStepper(id,0,30);$(id).addEventListener('input',()=>{const value=Number($(id).value);if(value>=0&&value<=30)render()})});
 function updateDurationLabel(){
  const unit=$('duration-unit').value;
  $('duration').max=unit==='years'?60:720;

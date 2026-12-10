@@ -72,6 +72,7 @@ function bindRateStepper(id,min,max){
   const next=Math.min(max,Math.max(min,Math.round((base+delta*step)*100)/100));
   input.value=next.toFixed(2);
   input.dispatchEvent(new Event('input',{bubbles:true}));
+  render();
  };
  $(id+'-decrease').addEventListener('click',()=>change(-1));
  $(id+'-increase').addEventListener('click',()=>change(1));
@@ -121,6 +122,7 @@ function changeDuration(delta){
  const input=$('duration'),max=$('duration-unit').value==='years'?60:720;
  input.value=String(Math.min(max,Math.max(1,(Number(input.value)||1)+delta)));
  updateDurationLabel();
+ render();
 }
 $('duration-decrease').addEventListener('click',()=>changeDuration(-1));
 $('duration-increase').addEventListener('click',()=>changeDuration(1));
